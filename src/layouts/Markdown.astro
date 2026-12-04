@@ -31,6 +31,24 @@ const {
     </main>
 </Html>
 
+<script>
+    import renderMathInElement from "katex/contrib/auto-render";
+    import "katex/dist/katex.min.css";
+
+    const contentElement = document.querySelector(".markdown-content");
+    if (contentElement) {
+        renderMathInElement(contentElement, {
+            delimiters: [
+                { left: "$", right: "$", display: true },
+                { left: "$", right: "$", display: false },
+                { left: "\\(", right: "\\)", display: false },
+                { left: "\\[", right: "\\]", display: true },
+            ],
+            throwOnError: false,
+        });
+    }
+</script>
+
 <style is:global>
     .markdown-document {
         box-sizing: border-box;
