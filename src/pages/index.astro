@@ -6,7 +6,7 @@ import { getCollection } from "astro:content";
 const postList = await getCollection("articles");
 
 const aboutmd = `
-关于 [我](./articles/aboutme)
+关于 [我](./articles/0000002)
 `;
 const about: string = await marked(aboutmd);
 
