@@ -1,0 +1,121 @@
+---
+import Html from "../layouts/Html.astro";
+
+const projects = [
+    {
+        name: "OI Remake Game",
+        description: "OI 主题小游戏。",
+        url: "/repost/oi-remake-game/index.html",
+        source: "https://github.com/songllluv/oi-remake-game",
+        docs: "/repost-docs/oi-remake-game/README",
+        license: "/repost-docs/oi-remake-game/LICENSE",
+    },
+    {
+        name: "Oier 高考复健模拟器",
+        description: "以 OIer 为主题的高考复习模拟器。",
+        url: "/repost/oier-gaokao-recovery-simulator/index.html",
+        source: "https://github.com/songllluv/oier-gaokao-recovery-simulator",
+        docs: "/repost-docs/oier-gaokao-recovery-simulator/README",
+    },
+    {
+        name: "OI 模拟器",
+        description: "OI 竞赛生活模拟项目。",
+        url: "/repost/oimoniqi/index.html",
+        source: "https://github.com/songllluv/oimoniqi",
+        docs: "/repost-docs/oimoniqi/README",
+    },
+    {
+        name: "OI Race Simulation",
+        description: "OI 竞赛相关模拟项目。",
+        url: "/repost/OIRaceSimulation/index.html",
+        source: "https://github.com/songllluv/OIRaceSimulation",
+        docs: "/repost-docs/OIRaceSimulation/README",
+        license: "/repost-docs/OIRaceSimulation/LICENSE",
+    },
+    {
+        name: "OItrainer",
+        description: "OI 训练相关项目。",
+        url: "/repost/OItrainer/index.html",
+        source: "https://github.com/songllluv/OItrainer",
+        docs: "/repost-docs/OItrainer/README",
+        license: "/repost-docs/OItrainer/LICENSE",
+    },
+    {
+        name: "VR OI Simulator",
+        description: "VR 方向的 OI 模拟项目。",
+        url: "/repost/vr-oi-simulator/index.html",
+        source: "https://github.com/songllluv/vr-oi-simulator",
+        docs: "/repost-docs/vr-oi-simulator/README",
+        license: "/repost-docs/vr-oi-simulator/LICENSE",
+    },
+    {
+        name: "WHK-LXY",
+        description: "网页项目。",
+        url: "/repost/whk-LXY/New-whk-safe.html",
+        source: "https://github.com/songllluv/whk-LXY",
+    },
+    {
+        name: "2D 项目",
+        description: "二维项目与实验集合。",
+        url: "/2Dproject/",
+    },
+    {
+        name: "ClassroomX",
+        description: "基于 Flutter 的 Windows 桌面工具，包含窗口管理、显示控制和系统信息等功能。",
+        source: "https://github.com/songllluv/ClassroomX",
+    },
+    {
+        name: "MaiLang",
+        description: "基于 Godot 的麦田项目，包含麦穗摆动、风场与画面参数调整。",
+        source: "https://github.com/songllluv/MaiLang",
+    },
+    {
+        name: "RuiC-MusicDock",
+        description: "本地优先的多音源音乐搜索与下载工作台。",
+        source: "https://github.com/songllluv/RuiC-MusicDock",
+    },
+    {
+        name: "algorithm-template",
+        description: "C++ OI 算法模板集合。",
+        source: "https://github.com/songllluv/algorithm-template",
+    },
+    {
+        name: "songlllEdgeService",
+        description: "网站使用的服务端功能与 Edge Function。",
+        source: "https://github.com/songllluv/songlllEdgeService",
+    },
+    {
+        name: "newtag",
+        description: "以 Bing 替代 Google 搜索的 Chrome 新标签页扩展。",
+        source: "https://github.com/songllluv/newtag",
+    },
+];
+---
+
+<Html title="项目 · Songlll">
+    <main class="listing-page">
+        <header class="page-intro">
+            <h1>项目与实验</h1>
+            <p>做过的项目、工具和实验。</p>
+        </header>
+        <section class="card" aria-label="项目列表">
+            <ul class="project-list">
+                {projects.map((project) => (
+                    <li class="project-item">
+                        <div class="project-main">
+                            <h2>
+                                {project.url ? <a href={project.url}>{project.name}</a> : project.name}
+                            </h2>
+                            <p>{project.description}</p>
+                        </div>
+                        <nav class="project-links" aria-label={`${project.name}相关链接`}>
+                            {project.source && <a href={project.source}>GitHub</a>}
+                            {project.docs && <a href={project.docs}>项目说明</a>}
+                            {project.license && <a href={project.license}>许可证</a>}
+                        </nav>
+                    </li>
+                ))}
+            </ul>
+        </section>
+    </main>
+</Html>
