@@ -2,9 +2,12 @@
 import Html from "../../layouts/Html.astro";
 import { getCollection } from "astro:content";
 
+const articleOrder = ["0000001", "0000003", "0000005", "0000004", "0000006"];
+const sortArticles = (a, b) => articleOrder.indexOf(a.slug) - articleOrder.indexOf(b.slug);
+
 const posts = (await getCollection("articles"))
     .filter((post) => post.slug !== "0000002")
-    .sort((a, b) => a.slug.localeCompare(b.slug));
+    .sort(sortArticles);
 ---
 
 <Html title="文章 · Songlll">
