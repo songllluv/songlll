@@ -327,15 +327,21 @@ select {
     display: flex;
     align-items: center;
     min-height: 0;
-    padding: 12px 2px;
-    border-bottom: 1px solid var(--line);
+    padding: 12px 2px 0px;
     color: var(--text);
+    border-bottom: 1px solid var(--line);
     background: transparent;
     background-image: linear-gradient(currentColor, currentColor);
     background-size: 0% 2px;
     background-position: 0 100%;
     background-repeat: no-repeat;
     font-weight: 560;
+}
+
+
+.link-list a:hover {
+    color: var(--accent);
+    background-size: 100% 2px;
 }
 
 body > .card:not(.markdown-document) {
