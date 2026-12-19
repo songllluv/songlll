@@ -129,11 +129,6 @@ const games = [
                         <li>
                             <a href={`/repost/${game.path}/${game.entry}`}>
                                 {game.name}
-                                <span style="margin-left: auto; font-size: 12px; color: var(--text-muted);">
-                                    {game.readme && (
-                                        <span>README</span>
-                                    )}
-                                </span>
                             </a>
                             <span style="display: flex; gap: 10px; padding: 5px 12px; font-size: 12px;">
                                 {game.readme && (
@@ -153,7 +148,6 @@ const games = [
             <div class="section-heading">
                 <div>
                     <h2>关于</h2>
-                    <p>关于这个网站与作者</p>
                 </div>
             </div>
             <div class="about-content" set:html={about}></div>
