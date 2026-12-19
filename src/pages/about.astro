@@ -1,0 +1,46 @@
+---
+import Html from "../layouts/Html.astro";
+---
+
+<Html title="关于我">
+  <main class="card markdown-document">
+    <article class="markdown-content">
+      <h1>关于我</h1>
+      <p>你好，我是 songllluv，目前是 <strong id="school-grade">初三</strong> 学生。</p>
+      <p>平时主要写 C++，参加信息学竞赛（OI），也会折腾 Web 开发、桌面应用和游戏项目。这个网站就是我自己搭建和维护的。</p>
+
+      <h2>竞赛经历</h2>
+      <ul>
+        <li>CCF CSP-J 2024：一等奖，300 分</li>
+        <li>CCF CSP-S 2025：一等奖，172 分</li>
+        <li>CCF NOIP 2026：一等奖，166 分</li>
+      </ul>
+
+      <h2>平时在做什么</h2>
+      <ul>
+        <li>C++ 和算法竞赛相关的学习、训练与工具</li>
+        <li>使用 Astro、Cloudflare Pages 等技术维护个人网站</li>
+        <li>开发一些 Web、Windows 桌面应用和游戏项目</li>
+      </ul>
+
+      <h2>链接</h2>
+      <ul>
+        <li><a href="https://github.com/songllluv" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+        <li><a href="https://www.luogu.com.cn/user/1061426" target="_blank" rel="noopener noreferrer">洛谷</a></li>
+      </ul>
+    </article>
+  </main>
+
+  <script>
+    const gradeElement = document.getElementById("school-grade");
+
+    if (gradeElement) {
+      const now = new Date();
+      const academicYear = now.getFullYear() - (now.getMonth() < 8 ? 1 : 0);
+      const grade = 9 + academicYear - 2026;
+      const gradeNames = ["", "", "", "", "", "", "小学毕业", "初一", "初二", "初三", "高一", "高二", "高三"];
+
+      gradeElement.textContent = gradeNames[grade] ?? (grade > 12 ? "已高中毕业" : "初三");
+    }
+  </script>
+</Html>
