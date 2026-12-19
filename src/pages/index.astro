@@ -2,7 +2,7 @@
 import Html from "../layouts/Html.astro";
 import { getCollection } from "astro:content";
 
-const postList = await getCollection("articles");
+const postList = (await getCollection("articles")).filter((post) => post.slug !== "0000002");
 
 const games = [
     {
@@ -63,7 +63,7 @@ const games = [
             <div class="home-hero-content">
                 <h1 id="home-intro-title">Hey，想了解我吗？</h1>
                 <div class="home-hero-actions">
-                    <a href="/articles/0000002/">关于我</a>
+                    <a href="/about/">关于我</a>
                 </div>
             </div>
         </section>
