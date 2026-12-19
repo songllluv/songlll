@@ -11,6 +11,7 @@ import "/src/styles/index.css";
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="theme-color" content="#f5f7ff" />
         {enableHighlight && (
             <>
                 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
@@ -24,8 +25,22 @@ import "/src/styles/index.css";
         <title>{title}</title>
     </head>
     <body>
-        <header>
-            <slot name="header">{title}</slot>
+        <header class="site-header">
+            <div class="site-header-inner">
+                <a class="site-brand" href="/" aria-label="songlll 首页">
+                    <span class="site-brand-mark" aria-hidden="true">s</span>
+                    <span>songlll</span>
+                </a>
+                <nav class="site-nav" aria-label="主导航">
+                    <a href="/">首页</a>
+                    <a href="/#articles">文章</a>
+                    <a href="/#projects">项目</a>
+                    <a href="/community">社区</a>
+                </nav>
+                <div class="site-header-extra">
+                    <slot name="header" />
+                </div>
+            </div>
         </header>
         <slot />
     </body>
