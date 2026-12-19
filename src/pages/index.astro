@@ -1,123 +1,80 @@
 ---
 import Html from "../layouts/Html.astro";
-import { marked } from "marked";
 import { getCollection } from "astro:content";
 
-const postList = await getCollection("articles");
+const articleOrder = ["0000001", "0000003", "0000005", "0000004", "0000006"];
+const sortArticles = (a, b) => articleOrder.indexOf(a.slug) - articleOrder.indexOf(b.slug);
 
-const aboutmd = `
-关于 [我](./articles/0000002)
-`;
-const about: string = await marked(aboutmd);
+const postList = (await getCollection("articles"))
+    .filter((post) => post.slug !== "0000002")
+    .sort(sortArticles);
+const featuredPosts = postList.slice(0, 4);
 
-const games = [
-    {
-        name: "OI Remake Game",
-        path: "oi-remake-game",
-        entry: "index.html",
-        readme: true,
-        license: true,
-    },
-    {
-        name: "Oier 高考复健模拟器",
-        path: "oier-gaokao-recovery-simulator",
-        entry: "index.html",
-        readme: true,
-        license: false,
-    },
-    {
-        name: "OI 模拟器",
-        path: "oimoniqi",
-        entry: "index.html",
-        readme: true,
-        license: false,
-    },
-    {
-        name: "OI Race Simulation",
-        path: "OIRaceSimulation",
-        entry: "index.html",
-        readme: true,
-        license: true,
-    },
-    {
-        name: "OItrainer",
-        path: "OItrainer",
-        entry: "index.html",
-        readme: true,
-        license: true,
-    },
-    {
-        name: "VR OI Simulator",
-        path: "vr-oi-simulator",
-        entry: "index.html",
-        readme: true,
-        license: true,
-    },
-    {
-        name: "WHK-LXY",
-        path: "whk-LXY",
-        entry: "New-whk-safe.html",
-        readme: false,
-        license: false,
-    },
+const projects = [
+    { name: "OI Remake Game", url: "/repost/oi-remake-game/index.html", detail: "项目说明", detailUrl: "/repost-docs/oi-remake-game/README" },
+    { name: "Oier 高考复健模拟器", url: "/repost/oier-gaokao-recovery-simulator/index.html", detail: "项目说明", detailUrl: "/repost-docs/oier-gaokao-recovery-simulator/README" },
+    { name: "OI 模拟器", url: "/repost/oimoniqi/index.html", detail: "项目说明", detailUrl: "/repost-docs/oimoniqi/README" },
+    { name: "OI Race Simulation", url: "/repost/OIRaceSimulation/index.html", detail: "项目说明", detailUrl: "/repost-docs/OIRaceSimulation/README" },
 ];
 ---
 
-<Html title="Songlll 导航页" enableHighlight>
-    <div slot="header">导航页</div>
+<Html title="Songlll · 个人网站">
+    <main class="home-page">
+        <section class="home-hero" aria-labelledby="home-intro-title">
+            <div class="home-hero-content">
+                <div id="home-intro-title">Hey，欢迎来到我的小站。</div>
+                <h2>SONGLLL · PERSONAL SITE</h2>
+                <h1>写代码，做项目，记录过程。</h1>
+                <p>这里有我写过的代码、做过的项目，以及学习和折腾过程中留下的记录。</p>
+                <div class="home-hero-actions">
+                    <a href="/about/">关于我</a>
+                    <a href="/articles/">文章</a>
+                    <a href="/project/">项目</a>
+                </div>
+            </div>
+        </section>
 
-    <div class="card">
-        <h1>文章列表</h1>
-        <ul id="list">
-            {postList.map((post) => (
-                <li>
-                    <a href={`/articles/${post.slug}/`}>{post.data.title}</a>
-                </li>
-            ))}
-        </ul>
-        <br />
-    </div>
+        <section class="content-section" id="articles">
+            <div class="card">
+                <div class="section-heading">
+                    <h2>文章</h2>
+                    <a class="section-more" href="/articles/">全部文章 →</a>
+                </div>
+                <ul class="link-list">
+                    {featuredPosts.map((post) => (
+                        <li><a href={`/articles/${post.slug}/`}>{post.data.title}</a></li>
+                    ))}
+                </ul>
+                {featuredPosts.length === 0 && <p>暂时还没有文章。</p>}
+            </div>
+        </section>
 
+        <section class="content-section" id="projects">
+            <div class="card">
+                <div class="section-heading">
+                    <h2>项目与实验</h2>
+                    <a class="section-more" href="/project/">全部项目 →</a>
+                </div>
+                <ul class="link-list">
+                    {projects.map((project) => (
+                        <li>
+                            <a href={project.url}>{project.name}</a>
+                            <span><a href={project.detailUrl}>{project.detail}</a></span>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        </section>
+    </main>
     <script>
-        const showPages = Number(localStorage.getItem("showPages")) || 1;
-        const list = document.getElementById("list");
-        const items = list?.getElementsByTagName("li") || [];
-        let count = 0;
-        const showCountBegin = (showPages - 1) * 10;
-        const showCountEnd = showPages * 10 - 1;
-
-        for (const item of items) {
-            count++;
-            if (count > showCountEnd || count <= showCountBegin) {
-                item.style.display = "none";
-            }
-        }
-    </script>
-
-    <div class="card">
-        <h1>游戏</h1>
-        <ul id="pages">
-            {games.map((game) => (
-                <li>
-                    <a href={`/repost/${game.path}/${game.entry}`}>
-                        {game.name}
-                    </a>
-                    <span style="margin-left: 8px; font-size: 12px;">
-                        {game.readme && (
-                            <a href={`/repost-docs/${game.path}/README`}>[README]</a>
-                        )}
-                        {game.license && (
-                            <a href={`/repost-docs/${game.path}/LICENSE`}>[LICENSE]</a>
-                        )}
-                    </span>
-                </li>
-            ))}
-        </ul>
-    </div>
-
-    <div class="card" set:html={about}></div>
-
-    <script type="module">
-        import { showDialog } from "/index.js";
+        const greetings = [
+            "Hey，想了解我吗？",
+            "来，看看我做的东西？",
+            "想看看我最近在折腾什么吗？",
+            "Hello，随便逛逛吧。",
+            "Hi，欢迎来到我的小站。",
+        ];
+        const greeting = document.getElementById("home-intro-title");
+        if (greeting) greeting.textContent = greetings[Math.floor(Math.random() * greetings.length)];
     </script>
 </Html>
