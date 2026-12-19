@@ -208,31 +208,24 @@ select {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 42px;
-    padding: 9px 17px;
-    border: 1px solid rgb(255 255 255 / 0.34);
+    min-height: 44px;
+    padding: 9px 18px;
+    border: 1px solid #ffffff;
     border-radius: 5px;
-    color: white;
-    background: transparent;
+    color: #263b83;
+    background: #ffffff;
     font-size: 14px;
-    font-weight: 680;
-}
-
-.home-hero-actions a:first-child {
-    border-color: white;
-    color: #4d61d9;
-    background: white;
+    font-weight: 700;
 }
 
 .home-hero-actions a:hover {
-    transform: translateY(-1px);
-    background: rgb(255 255 255 / 0.23);
-    color: white;
+    color: #1d2f70;
+    background: #e8edff;
 }
 
-.home-hero-actions a:first-child:hover {
-    color: #344fc8;
-    background: #f1f3ff;
+.home-hero-actions a:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 4px;
 }
 
 .content-section {
