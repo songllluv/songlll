@@ -16,9 +16,11 @@ const { Content } = await post.render();
 ---
 
 <Html title={post.data.title}>
-  <div class="card show display" id="content">
-    <Content />
-  </div>
+  <main class="card markdown-document" id="content">
+    <article class="markdown-content">
+      <Content />
+    </article>
+  </main>
 </Html>
 
 <script>
