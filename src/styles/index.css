@@ -425,6 +425,93 @@ body > h1 {
     transform: none;
 }
 
+
+/* ===== Listing pages ===== */
+.listing-page {
+    width: min(1000px, calc(100% - 40px));
+    margin: 38px auto 64px;
+}
+
+.page-intro {
+    margin: 0 4px 22px;
+}
+
+.page-intro h1 {
+    margin: 0;
+    font-size: clamp(1.8rem, 4vw, 2.4rem);
+    letter-spacing: -0.04em;
+}
+
+.page-intro p {
+    margin: 6px 0 0;
+    color: var(--text-muted);
+}
+
+.listing-page > .card {
+    width: 100%;
+    margin: 0;
+}
+
+.project-list {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.project-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 16px 2px;
+    border-bottom: 1px solid var(--line);
+}
+
+.project-item:first-child {
+    padding-top: 0;
+}
+
+.project-item:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.project-main {
+    min-width: 0;
+}
+
+.project-main h2 {
+    margin: 0;
+    font-size: 1.08rem;
+}
+
+.project-main p {
+    margin: 4px 0 0;
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.project-links {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 13px;
+}
+
+@media (max-width: 720px) {
+    .listing-page {
+        width: calc(100% - 28px);
+        margin-top: 22px;
+    }
+
+    .project-item {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 8px;
+    }
+}
+
 /* ===== Forms ===== */
 
 form {
