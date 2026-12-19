@@ -1,0 +1,26 @@
+---
+import Html from "../../layouts/Html.astro";
+import { getCollection } from "astro:content";
+
+const posts = (await getCollection("articles"))
+    .filter((post) => post.slug !== "0000002")
+    .sort((a, b) => a.slug.localeCompare(b.slug));
+---
+
+<Html title="文章 · Songlll">
+    <main class="listing-page">
+        <header class="page-intro">
+            <h1>文章</h1>
+            <p>写过的文章与学习记录。</p>
+        </header>
+        <section class="card" aria-label="文章列表">
+            {posts.length > 0 ? (
+                <ul class="link-list">
+                    {posts.map((post) => (
+                        <li><a href={`/articles/${post.slug}/`}>{post.data.title}</a></li>
+                    ))}
+                </ul>
+            ) : <p>暂时还没有文章。</p>}
+        </section>
+    </main>
+</Html>
