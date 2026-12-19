@@ -321,15 +321,16 @@ select {
 .link-list li {
     min-width: 0;
     margin: 0;
+    border-bottom: 1px solid var(--line);
+    margin: 0px 0px 12px;
 }
 
 .link-list a {
-    display: flex;
+    /* display: flex; */
     align-items: center;
     min-height: 0;
     padding: 12px 2px 0px;
     color: var(--text);
-    border-bottom: 1px solid var(--line);
     background: transparent;
     background-image: linear-gradient(currentColor, currentColor);
     background-size: 0% 2px;
