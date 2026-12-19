@@ -61,7 +61,12 @@ const games = [
     <main class="home-page">
         <section class="home-hero" aria-labelledby="home-intro-title">
             <div class="home-hero-content">
-                <h1 id="home-intro-title">Hey，想了解我吗？</h1>
+                <div id="home-intro-title">正在加载……</div>
+                <h2>SONGLLL · PERSONAL SITE</h2>
+                <h1>写代码，做项目，记录过程。</h1>
+                <p>这里有我写过的代码、做过的项目，以及学习和折腾过程中留下的记录。</p>
+                <p>从算法竞赛到 Web 开发，从桌面工具到 AI。记录已经解决的问题，也记录还在探索的东西。</p>
+                <br>
                 <div class="home-hero-actions">
                     <a href="/about/">关于我</a>
                 </div>
@@ -89,13 +94,13 @@ const games = [
         <script>
             const greetings = [
                 "Hey，想了解我吗？",
-                "Hey，来看看我做的东西？",
-                "Hey，想看看我最近在折腾什么吗？",
-                "Hey，随便逛逛吧。",
-                "Hey，欢迎来到我的小站。",
+                "来，看看我做的东西？",
+                "想看看我最近在折腾什么吗？",
+                "Hello，随便逛逛吧。",
+                "Hi，欢迎来到我的小站。",
                 "Hey，想看看这些项目吗？",
             ];
-            const greeting = document.getElementById("home-intro-title");
+            var greeting = document.getElementById("home-intro-title");
             if (greeting) {
                 greeting.textContent = greetings[Math.floor(Math.random() * greetings.length)];
             }

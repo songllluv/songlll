@@ -6,7 +6,7 @@
     --surface: #ffffff;
     --surface-soft: #f8f9ff;
     --text: #20243a;
-    --text-muted: #68708a;
+    --text-muted: #b8b8b8;
     --line: #e4e8f4;
 
     --primary: #4470ff;
@@ -67,6 +67,12 @@ a {
 a:hover {
     color: var(--accent);
     background-size: 100% 2px;
+}
+
+.inline {
+    display: inline-flex;
+    align-items: center !important;
+    gap: 4px;
 }
 
 /* Header links use their own hover treatment, not the animated underline. */
@@ -250,6 +256,13 @@ select {
     outline-offset: 4px;
 }
 
+#home-intro-title {
+    color: var(--text-muted);
+    font-size: 15px;
+    font-weight: 100;
+    letter-spacing: -0.035em;
+}
+
 .content-section {
     margin-top: 34px;
 }
@@ -326,7 +339,6 @@ select {
 }
 
 .link-list a {
-    /* display: flex; */
     align-items: center;
     min-height: 0;
     padding: 12px 2px 0px;
@@ -348,12 +360,6 @@ select {
 body > .card:not(.markdown-document) {
     width: min(1000px, calc(100% - 40px));
     margin: 30px auto;
-}
-
-body > #discuss,
-body > #sendComments {
-    width: min(1000px, calc(100% - 40px));
-    margin: 18px auto;
 }
 
 body > h1 {
