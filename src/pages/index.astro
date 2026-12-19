@@ -65,16 +65,18 @@ const games = [
 
 <Html title="Songlll 导航页" enableHighlight>
     <main class="home-page">
-        <section class="home-hero">
+        <section class="home-hero" aria-labelledby="home-intro-title">
             <div class="home-hero-content">
-                <h1>把想法写下来，<br />把项目做出来。</h1>
+                <h1 id="home-intro-title">关于我</h1>
                 <p>
-                    编程、项目开发，以及学习过程中的记录。
+                    我是 songllluv，目前在读高中。平时主要写 C++、参加算法竞赛，
+                    也会做一些 Web、桌面应用和游戏相关的项目。
                 </p>
-                <div class="home-hero-actions">
-                    <a href="#articles">浏览文章</a>
-                    <a href="#projects">查看项目</a>
-                </div>
+                <p class="home-profile-links">
+                    <a href="https://github.com/songllluv" target="_blank" rel="noopener noreferrer">GitHub</a>
+                    <span aria-hidden="true">·</span>
+                    <a href="https://www.luogu.com.cn/user/1061426" target="_blank" rel="noopener noreferrer">洛谷</a>
+                </p>
             </div>
         </section>
 
@@ -144,14 +146,6 @@ const games = [
             </div>
         </section>
 
-        <section class="content-section" id="about">
-            <div class="section-heading">
-                <div>
-                    <h2>关于</h2>
-                </div>
-            </div>
-            <div class="about-content" set:html={about}></div>
-        </section>
     </main>
 
     <script type="module">
