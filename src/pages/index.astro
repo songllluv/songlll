@@ -67,11 +67,9 @@ const games = [
     <main class="home-page">
         <section class="home-hero">
             <div class="home-hero-content">
-                <p class="home-eyebrow">PERSONAL SPACE · SONGLLL</p>
                 <h1>把想法写下来，<br />把项目做出来。</h1>
                 <p>
-                    这里记录技术探索、学习过程与正在折腾的项目。
-                    从算法到 Web，从代码到一些不太寻常的想法。
+                    编程、项目开发，以及学习过程中的记录。
                 </p>
                 <div class="home-hero-actions">
                     <a href="#articles">浏览文章</a>
@@ -84,10 +82,9 @@ const games = [
             <div class="section-heading">
                 <div>
                     <h2>文章</h2>
-                    <p>技术记录、学习笔记与随想</p>
                 </div>
             </div>
-            <div class="card">
+            <div>
                 <ul class="link-list" id="list">
                     {postList.map((post) => (
                         <li>
@@ -124,10 +121,9 @@ const games = [
             <div class="section-heading">
                 <div>
                     <h2>项目与实验</h2>
-                    <p>一些可以直接体验的作品</p>
                 </div>
             </div>
-            <div class="card">
+            <div>
                 <ul class="link-list" id="pages">
                     {games.map((game) => (
                         <li>
@@ -160,7 +156,7 @@ const games = [
                     <p>关于这个网站与作者</p>
                 </div>
             </div>
-            <div class="card" set:html={about}></div>
+            <div class="about-content" set:html={about}></div>
         </section>
     </main>
 
