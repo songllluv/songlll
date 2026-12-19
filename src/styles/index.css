@@ -282,6 +282,13 @@ select {
     letter-spacing: -0.035em;
 }
 
+.section-more {
+    flex: 0 0 auto;
+    color: var(--primary-strong);
+    font-size: 14px;
+    font-weight: 650;
+}
+
 .section-heading p {
     margin: 3px 0 0;
     color: var(--text-muted);
@@ -333,15 +340,13 @@ select {
 
 .link-list li {
     min-width: 0;
-    margin: 0;
+    margin: 0 0 12px;
+    padding-bottom: 8px;
     border-bottom: 1px solid var(--line);
-    margin: 0px 0px 12px;
 }
 
 .link-list a {
-    align-items: center;
-    min-height: 0;
-    padding: 12px 2px 0px;
+    padding: 12px 2px 0;
     color: var(--text);
     background: transparent;
     background-image: linear-gradient(currentColor, currentColor);
@@ -350,7 +355,6 @@ select {
     background-repeat: no-repeat;
     font-weight: 560;
 }
-
 
 .link-list a:hover {
     color: var(--accent);
@@ -402,13 +406,12 @@ body > h1 {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    padding: 3px 12px 8px;
+    padding: 3px 2px 0;
     font-size: 12px;
 }
 
 .link-list li > span a {
     display: inline;
-    min-height: 0;
     padding: 0;
     border: 0;
     color: var(--text-muted);
