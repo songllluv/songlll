@@ -61,7 +61,7 @@ const games = [
     <main class="home-page">
         <section class="home-hero" aria-labelledby="home-intro-title">
             <div class="home-hero-content">
-                <h1 id="home-intro-title">hey，想了解我吗？</h1>
+                <h1 id="home-intro-title">Hey，想了解我吗？</h1>
                 <div class="home-hero-actions">
                     <a href="/articles/0000002/">关于我</a>
                 </div>
@@ -87,6 +87,19 @@ const games = [
         </section>
 
         <script>
+            const greetings = [
+                "Hey，想了解我吗？",
+                "Hey，来看看我做的东西？",
+                "Hey，想看看我最近在折腾什么吗？",
+                "Hey，随便逛逛吧。",
+                "Hey，欢迎来到我的小站。",
+                "Hey，想看看这些项目吗？",
+            ];
+            const greeting = document.getElementById("home-intro-title");
+            if (greeting) {
+                greeting.textContent = greetings[Math.floor(Math.random() * greetings.length)];
+            }
+
             const showPages = Number(localStorage.getItem("showPages")) || 1;
             const list = document.getElementById("list");
             const items = list?.getElementsByTagName("li") || [];
@@ -130,6 +143,9 @@ const games = [
                             </span>
                         </li>
                     ))}
+                    <li>
+                        <a href="/2Dproject/">2D 项目</a>
+                    </li>
                 </ul>
             </div>
         </section>
