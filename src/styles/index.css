@@ -359,6 +359,77 @@ select {
     transform: translateY(-1px);
 }
 
+body > .card {
+    width: min(1000px, calc(100% - 40px));
+    margin: 30px auto;
+}
+
+body > #discuss,
+body > #sendComments {
+    width: min(1000px, calc(100% - 40px));
+    margin: 18px auto;
+}
+
+body > h1 {
+    width: min(460px, calc(100% - 32px));
+    margin: 34px auto 0;
+    font-size: 1.8rem;
+}
+
+.document-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 15px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+}
+
+.document-toolbar a {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 11px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--surface-soft);
+}
+
+.document-toolbar a:hover {
+    border-color: #cbd5ff;
+    background: #f1f3ff;
+}
+
+#sendComments textarea {
+    min-height: 110px;
+}
+
+.link-list li > span {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 3px 12px 8px;
+    font-size: 12px;
+}
+
+.link-list li > span a {
+    display: inline;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    color: var(--text-muted);
+    background: transparent;
+    font-weight: 500;
+}
+
+.link-list li > span a:hover {
+    color: var(--primary-strong);
+    background: transparent;
+    transform: none;
+}
+
 /* ===== Forms ===== */
 
 form {
