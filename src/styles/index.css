@@ -359,7 +359,7 @@ select {
     transform: translateY(-1px);
 }
 
-body > .card {
+body > .card:not(.markdown-document) {
     width: min(1000px, calc(100% - 40px));
     margin: 30px auto;
 }
