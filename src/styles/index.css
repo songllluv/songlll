@@ -258,7 +258,7 @@ select {
 
 #home-intro-title {
     color: var(--text-muted);
-    font-size: 15px;
+    font-size: 40px;
     font-weight: 100;
     letter-spacing: -0.035em;
 }
