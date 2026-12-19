@@ -323,23 +323,6 @@ select {
     margin: 0;
 }
 
-.link-list a {
-    display: flex;
-    align-items: center;
-    min-height: 0;
-    padding: 12px 2px;
-    border-bottom: 1px solid var(--line);
-    color: var(--text);
-    background: transparent;
-    font-weight: 560;
-}
-
-.link-list a:hover {
-    border-color: #cbd5ff;
-    color: var(--primary-strong);
-    background: transparent;
-}
-
 body > .card:not(.markdown-document) {
     width: min(1000px, calc(100% - 40px));
     margin: 30px auto;
