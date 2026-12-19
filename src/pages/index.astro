@@ -64,58 +64,105 @@ const games = [
 ---
 
 <Html title="Songlll 导航页" enableHighlight>
-    <div slot="header">导航页</div>
+    <main class="home-page">
+        <section class="home-hero">
+            <div class="home-hero-content">
+                <p class="home-eyebrow">PERSONAL SPACE · SONGLLL</p>
+                <h1>把想法写下来，<br />把项目做出来。</h1>
+                <p>
+                    这里记录技术探索、学习过程与正在折腾的项目。
+                    从算法到 Web，从代码到一些不太寻常的想法。
+                </p>
+                <div class="home-hero-actions">
+                    <a href="#articles">浏览文章</a>
+                    <a href="#projects">查看项目</a>
+                </div>
+            </div>
+        </section>
 
-    <div class="card">
-        <h1>文章列表</h1>
-        <ul id="list">
-            {postList.map((post) => (
-                <li>
-                    <a href={`/articles/${post.slug}/`}>{post.data.title}</a>
-                </li>
-            ))}
-        </ul>
-        <br />
-    </div>
+        <section class="content-section" id="articles">
+            <div class="section-heading">
+                <div>
+                    <h2>文章</h2>
+                    <p>技术记录、学习笔记与随想</p>
+                </div>
+            </div>
+            <div class="card">
+                <ul class="link-list" id="list">
+                    {postList.map((post) => (
+                        <li>
+                            <a href={`/articles/${post.slug}/`}>{post.data.title}</a>
+                        </li>
+                    ))}
+                </ul>
+                <p id="article-empty" hidden>暂时还没有文章。</p>
+            </div>
+        </section>
 
-    <script>
-        const showPages = Number(localStorage.getItem("showPages")) || 1;
-        const list = document.getElementById("list");
-        const items = list?.getElementsByTagName("li") || [];
-        let count = 0;
-        const showCountBegin = (showPages - 1) * 10;
-        const showCountEnd = showPages * 10 - 1;
+        <script>
+            const showPages = Number(localStorage.getItem("showPages")) || 1;
+            const list = document.getElementById("list");
+            const items = list?.getElementsByTagName("li") || [];
+            let count = 0;
+            const showCountBegin = (showPages - 1) * 10;
+            const showCountEnd = showPages * 10 - 1;
 
-        for (const item of items) {
-            count++;
-            if (count > showCountEnd || count <= showCountBegin) {
-                item.style.display = "none";
+            for (const item of items) {
+                if (count < showCountBegin || count > showCountEnd) {
+                    item.style.display = "none";
+                }
+                count++;
             }
-        }
-    </script>
 
-    <div class="card">
-        <h1>游戏</h1>
-        <ul id="pages">
-            {games.map((game) => (
-                <li>
-                    <a href={`/repost/${game.path}/${game.entry}`}>
-                        {game.name}
-                    </a>
-                    <span style="margin-left: 8px; font-size: 12px;">
-                        {game.readme && (
-                            <a href={`/repost-docs/${game.path}/README`}>[README]</a>
-                        )}
-                        {game.license && (
-                            <a href={`/repost-docs/${game.path}/LICENSE`}>[LICENSE]</a>
-                        )}
-                    </span>
-                </li>
-            ))}
-        </ul>
-    </div>
+            if (items.length === 0) {
+                const empty = document.getElementById("article-empty");
+                if (empty) empty.hidden = false;
+            }
+        </script>
 
-    <div class="card" set:html={about}></div>
+        <section class="content-section" id="projects">
+            <div class="section-heading">
+                <div>
+                    <h2>项目与实验</h2>
+                    <p>一些可以直接体验的作品</p>
+                </div>
+            </div>
+            <div class="card">
+                <ul class="link-list" id="pages">
+                    {games.map((game) => (
+                        <li>
+                            <a href={`/repost/${game.path}/${game.entry}`}>
+                                {game.name}
+                                <span style="margin-left: auto; font-size: 12px; color: var(--text-muted);">
+                                    {game.readme && (
+                                        <span>README</span>
+                                    )}
+                                </span>
+                            </a>
+                            <span style="display: flex; gap: 10px; padding: 5px 12px; font-size: 12px;">
+                                {game.readme && (
+                                    <a href={`/repost-docs/${game.path}/README`}>项目说明</a>
+                                )}
+                                {game.license && (
+                                    <a href={`/repost-docs/${game.path}/LICENSE`}>许可证</a>
+                                )}
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        </section>
+
+        <section class="content-section" id="about">
+            <div class="section-heading">
+                <div>
+                    <h2>关于</h2>
+                    <p>关于这个网站与作者</p>
+                </div>
+            </div>
+            <div class="card" set:html={about}></div>
+        </section>
+    </main>
 
     <script type="module">
         import { showDialog } from "/index.js";
