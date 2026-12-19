@@ -331,6 +331,10 @@ select {
     border-bottom: 1px solid var(--line);
     color: var(--text);
     background: transparent;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 2px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
     font-weight: 560;
 }
 
