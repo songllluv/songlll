@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f8fc">
+<title>傅里叶变换可视化 · Songlll</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f7f8fc;
+  --paper: #ffffff;
+  --ink: #202438;
+  --muted: #697389;
+  --line: #e6e9f1;
+  --purple: #735cf5;
+  --teal: #19a6ad;
+  --orange: #e99451;
+  --blue: #548bdc;
+  --shadow: 0 12px 36px rgba(35, 45, 75, .055);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 86px; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 15% 0%, rgba(115,92,245,.075), transparent 33rem),
+    var(--bg);
+  color: var(--ink);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+  line-height: 1.65;
+}
+a { color: inherit; }
+button, input, select { font: inherit; }
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  height: 62px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 max(24px, calc((100vw - 1120px) / 2));
+  border-bottom: 1px solid rgba(225,229,239,.8);
+  background: rgba(250,251,254,.86); backdrop-filter: blur(16px);
+}
+.brand { display: flex; gap: 10px; align-items: center; text-decoration: none; font-weight: 720; letter-spacing: -.02em; }
+.brand-mark { width: 27px; height: 27px; border-radius: 9px; display: grid; place-items: center; color: white; background: var(--purple); font-size: 16px; }
+.top-links { display: flex; align-items: center; gap: 23px; color: var(--muted); font-size: 13px; }
+.top-links a { text-decoration: none; }
+.top-links a:hover { color: var(--purple); }
+.wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+.hero { padding: 74px 0 46px; }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--purple); font-size: 12px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+.eyebrow:before { content: ""; width: 19px; height: 2px; background: currentColor; border-radius: 2px; }
+h1 { margin: 14px 0 12px; font-size: clamp(34px, 5vw, 56px); line-height: 1.12; letter-spacing: -.055em; font-weight: 780; }
+.hero-copy { max-width: 660px; margin: 0; color: var(--muted); font-size: 16px; }
+.flowline { display: flex; align-items: center; gap: 12px; margin-top: 30px; flex-wrap: wrap; }
+.flow-node { display: flex; align-items: center; gap: 9px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.7); color: #485269; font-size: 13px; font-weight: 650; }
+.flow-icon { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 7px; background: #f0edff; color: var(--purple); font-size: 14px; }
+.flow-arrow { color: #a5adbd; font-size: 19px; }
+.chapter-nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 28px; }
+.chapter-nav a { padding: 7px 12px; border: 1px solid var(--line); border-radius: 99px; text-decoration: none; color: var(--muted); font-size: 12px; background: rgba(255,255,255,.6); }
+.chapter-nav a:hover { border-color: #c9c1ff; color: var(--purple); }
+.section { margin: 0 0 28px; padding: 30px; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); box-shadow: var(--shadow); }
+.section-head { display: flex; align-items: flex-start; gap: 15px; margin-bottom: 22px; }
+.chapter-no { flex: 0 0 auto; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px; background: #f0edff; color: var(--purple); font-size: 12px; font-weight: 800; }
+.section h2 { margin: 0 0 4px; font-size: 23px; line-height: 1.3; letter-spacing: -.035em; }
+.section-sub { margin: 0; color: var(--muted); font-size: 13px; }
+.lab-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(270px, .9fr); gap: 16px; }
+.panel { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 15px; background: #fcfdff; }
+.panel-title { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; color: #414a61; font-size: 13px; font-weight: 720; }
+.panel-note { color: #929bad; font-size: 11px; font-weight: 500; }
+canvas { display: block; width: 100%; height: 235px; }
+.legend { display: flex; flex-wrap: wrap; gap: 13px; margin-top: 4px; color: var(--muted); font-size: 11px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; }
+.controls { margin-top: 16px; padding: 17px; border: 1px solid var(--line); border-radius: 15px; background: #fff; }
+.controls-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 13px; }
+.controls-head strong { font-size: 13px; }
+.controls-head span { color: var(--muted); font-size: 11px; }
+.component-list { display: grid; gap: 10px; }
+.component-row { display: grid; grid-template-columns: 95px minmax(100px, 1fr) minmax(100px, 1fr) 26px; gap: 13px; align-items: center; padding: 10px 0; border-top: 1px solid #f0f1f6; }
+.component-name { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 680; white-space: nowrap; }
+.component-name input { accent-color: var(--purple); }
+.comp-color { width: 8px; height: 8px; border-radius: 50%; }
+.range-wrap { display: grid; grid-template-columns: 1fr 40px; gap: 8px; align-items: center; min-width: 0; }
+.range-wrap label { color: var(--muted); font-size: 10px; }
+.range-wrap input { grid-column: 1 / 2; width: 100%; margin: 2px 0 0; accent-color: var(--purple); }
+.range-value { grid-column: 2; grid-row: 1 / span 2; color: #4f5870; font-size: 11px; text-align: right; font-variant-numeric: tabular-nums; }
+.formula { margin-top: 13px; padding: 12px 14px; border-radius: 11px; background: #f5f3ff; color: #51449d; font-family: Georgia, "Times New Roman", serif; font-size: 15px; overflow-wrap: anywhere; }
+.insight { display: flex; align-items: flex-start; gap: 10px; margin-top: 13px; padding: 12px 14px; border-radius: 11px; background: #f0faf9; color: #477579; font-size: 12px; }
+.insight b { color: #237e83; }
+.rotor-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(230px, .8fr); gap: 16px; }
+.rotor-panel canvas { height: 270px; }
+.rotor-controls { display: flex; align-items: center; gap: 13px; margin-top: 10px; }
+.rotor-controls input { flex: 1; accent-color: var(--purple); }
+.action-btn { border: 1px solid #ded9ff; border-radius: 9px; background: #f5f3ff; padding: 7px 12px; color: #5f4bd4; font-size: 12px; font-weight: 700; cursor: pointer; }
+.action-btn:hover { background: #ece8ff; }
+.speed-value { width: 42px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; text-align: right; }
+.equation-card { display: grid; align-content: center; min-height: 270px; padding: 22px; border: 1px solid var(--line); border-radius: 15px; background: linear-gradient(145deg,#fbfaff,#f7fbff); }
+.equation-label { color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: .1em; }
+.big-equation { margin: 12px 0 16px; color: #5144a0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(22px,3vw,32px); }
+.equation-card p { margin: 0; color: var(--muted); font-size: 12px; }
+.projection-key { display: flex; gap: 13px; flex-wrap: wrap; margin-top: 16px; font-size: 11px; color: var(--muted); }
+.projection-key span { display: flex; align-items: center; gap: 6px; }
+.key-line { width: 16px; border-top: 2px solid; }
+.fourier-controls { display: flex; align-items: end; gap: 15px; flex-wrap: wrap; margin-bottom: 16px; }
+.field { display: grid; gap: 5px; min-width: 150px; }
+.field label { color: var(--muted); font-size: 11px; font-weight: 650; }
+.field select { height: 36px; padding: 0 30px 0 10px; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--ink); font-size: 12px; }
+.cutoff-field { flex: 1; min-width: 200px; display: grid; grid-template-columns: 1fr 42px; gap: 8px; align-items: center; }
+.cutoff-field label { grid-column: 1 / -1; color: var(--muted); font-size: 11px; font-weight: 650; }
+.cutoff-field input { width: 100%; accent-color: var(--purple); }
+.cutoff-field output { color: #5b4cc1; font-size: 12px; font-weight: 700; text-align: right; }
+.fourier-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+.fourier-grid .panel canvas { height: 220px; }
+.reconstruction-panel { margin-top: 15px; }
+.reconstruction-panel canvas { height: 235px; }
+.peaks { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+.peak { padding: 4px 8px; border-radius: 7px; background: #f1efff; color: #6755ce; font-size: 10px; font-weight: 700; }
+.bottom-note { display: flex; justify-content: space-between; gap: 18px; align-items: center; margin: 16px 0 0; color: var(--muted); font-size: 11px; }
+.bottom-note strong { color: #4c566e; }
+.math-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; }
+.math-box { padding: 13px 15px; border: 1px solid var(--line); border-radius: 11px; background: #fcfdff; }
+.math-box span { display: block; color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .08em; }
+.math-box code { display: block; margin-top: 6px; color: #594bb1; font-family: Georgia, "Times New Roman", serif; font-size: 14px; white-space: normal; }
+footer { padding: 25px 0 42px; color: #929bad; font-size: 11px; text-align: center; }
+@media (max-width: 760px) {
+  .topbar { padding: 0 18px; }
+  .top-links { gap: 13px; }
+  .wrap { width: min(100% - 26px, 600px); }
+  .hero { padding: 52px 0 34px; }
+  .section { padding: 20px 15px; border-radius: 16px; }
+  .lab-grid, .rotor-grid, .fourier-grid { grid-template-columns: 1fr; }
+  .component-row { grid-template-columns: 82px minmax(90px, 1fr) minmax(90px, 1fr); gap: 8px; }
+  .component-row .component-name { grid-row: 1 / span 2; }
+  .component-row .range-wrap:last-of-type { grid-column: 2 / 4; }
+  .equation-card { min-height: 190px; }
+  .bottom-note { display: block; }
+}
+@media (max-width: 430px) {
+  .top-links { gap: 10px; font-size: 11px; }
+  .flowline { gap: 7px; }
+  .flow-node { padding: 8px 10px; font-size: 11px; }
+  .flow-arrow { font-size: 14px; }
+  .component-row { grid-template-columns: 76px minmax(80px, 1fr) minmax(80px, 1fr); }
+  .range-wrap { grid-template-columns: 1fr 32px; gap: 4px; }
+  .math-row { grid-template-columns: 1fr; }
+  .panel { padding: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/"><span class="brand-mark">∿</span><span>Songlll <span style="color:#929bad;font-weight:500">/ Lab</span></span></a>
+  <nav class="top-links" aria-label="页面导航">
+    <a href="#mix">波形叠加</a>
+    <a href="#rotor">旋转向量</a>
+    <a href="#transform">频谱分析</a>
+    <a href="/project/">项目列表 ↗</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">INTERACTIVE EXPLORATION · 01</div>
+    <h1>看见信号里的频率。</h1>
+    <p class="hero-copy">一个波形可以由许多不同频率的正弦波组成。傅里叶变换做的事，就是把时域里的变化，换一种方式呈现为频率的分布。</p>
+    <div class="flowline" aria-label="傅里叶变换过程">
+      <div class="flow-node"><span class="flow-icon">∿</span>时域信号</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-node"><span class="flow-icon">⟳</span>频率分析</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-node"><span class="flow-icon">▥</span>频谱</div>
+    </div>
+  </section>
+
+  <nav class="chapter-nav" aria-label="实验章节">
+    <a href="#mix">01 · 叠加与分解</a>
+    <a href="#rotor">02 · 旋转向量</a>
+    <a href="#transform">03 · 变换与重建</a>
+  </nav>
+
+  <section class="section" id="mix">
+    <div class="section-head">
+      <div class="chapter-no">01</div>
+      <div><h2>复杂波形，是简单波的叠加</h2><p class="section-sub">调整每个分量的频率、振幅和相位，观察它们如何合成一个信号。</p></div>
+    </div>
+    <div class="lab-grid">
+      <div class="panel">
+        <div class="panel-title"><span>合成后的时域波形</span><span class="panel-note">横轴：时间 · 纵轴：振幅</span></div>
+        <canvas id="mixWave" aria-label="多个正弦波叠加后的时域波形"></canvas>
+        <div class="legend">
+          <span><i class="dot" style="background:#735cf5"></i>合成信号</span>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><span>对应的频谱</span><span class="panel-note">横轴：频率</span></div>
+        <canvas id="mixSpectrum" aria-label="合成信号的频谱柱状图"></canvas>
+        <div class="legend"><span><i class="dot" style="background:#19a6ad"></i>频率分量强度</span></div>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="controls-head"><strong>调节信号分量</strong><span>勾选以启用或关闭分量</span></div>
+      <div class="component-list">
+        <div class="component-row">
+          <div class="component-name"><input type="checkbox" id="c1" checked><i class="comp-color" style="background:#735cf5"></i>分量 A</div>
+          <div class="range-wrap"><label for="f1">频率</label><input id="f1" type="range" min="1" max="16" step="1" value="2"><output class="range-value" id="f1v">2</output></div>
+          <div class="range-wrap"><label for="a1">振幅</label><input id="a1" type="range" min="0" max="1" step=".05" value=".65"><output class="range-value" id="a1v">0.65</output></div>
+          <div class="range-wrap"><label for="p1">相位</label><input id="p1" type="range" min="-180" max="180" step="15" value="0"><output class="range-value" id="p1v">0°</output></div>
+        </div>
+        <div class="component-row">
+          <div class="component-name"><input type="checkbox" id="c2" checked><i class="comp-color" style="background:#19a6ad"></i>分量 B</div>
+          <div class="range-wrap"><label for="f2">频率</label><input id="f2" type="range" min="1" max="16" step="1" value="5"><output class="range-value" id="f2v">5</output></div>
+          <div class="range-wrap"><label for="a2">振幅</label><input id="a2" type="range" min="0" max="1" step=".05" value=".35"><output class="range-value" id="a2v">0.35</output></div>
+          <div class="range-wrap"><label for="p2">相位</label><input id="p2" type="range" min="-180" max="180" step="15" value="30"><output class="range-value" id="p2v">30°</output></div>
+        </div>
+        <div class="component-row">
+          <div class="component-name"><input type="checkbox" id="c3" checked><i class="comp-color" style="background:#e99451"></i>分量 C</div>
+          <div class="range-wrap"><label for="f3">频率</label><input id="f3" type="range" min="1" max="16" step="1" value="9"><output class="range-value" id="f3v">9</output></div>
+          <div class="range-wrap"><label for="a3">振幅</label><input id="a3" type="range" min="0" max="1" step=".05" value=".2"><output class="range-value" id="a3v">0.20</output></div>
+          <div class="range-wrap"><label for="p3">相位</label><input id="p3" type="range" min="-180" max="180" step="15" value="0"><output class="range-value" id="p3v">0°</output></div>
+        </div>
+      </div>
+      <div class="formula" id="mixFormula">x(t) = 0.65 sin(2π · 2t) + 0.35 sin(2π · 5t + π/6) + 0.20 sin(2π · 9t)</div>
+    </div>
+    <div class="insight"><span>↗</span><div><b>观察：</b>时域波形看起来可能很复杂，但频谱会把它拆成几个清晰的峰。峰的位置表示频率，峰的高度反映该频率分量的强度。</div></div>
+  </section>
+
+  <section class="section" id="rotor">
+    <div class="section-head">
+      <div class="chapter-no">02</div>
+      <div><h2>把正弦波看成旋转</h2><p class="section-sub">复数可以表示平面上的旋转；圆周运动在两个坐标轴上的投影，就是余弦和正弦。</p></div>
+    </div>
+    <div class="rotor-grid">
+      <div class="panel rotor-panel">
+        <div class="panel-title"><span>旋转向量与它的投影</span><span class="panel-note">动画实时运行</span></div>
+        <canvas id="rotorCanvas" aria-label="旋转向量、单位圆和正弦曲线投影动画"></canvas>
+        <div class="rotor-controls">
+          <button class="action-btn" id="pauseRotor" type="button">暂停</button>
+          <input id="rotorSpeed" type="range" min=".25" max="3" step=".25" value="1">
+          <output class="speed-value" id="rotorSpeedValue">1.00×</output>
+        </div>
+        <div class="projection-key">
+          <span><i class="key-line" style="border-color:#735cf5"></i>旋转向量</span>
+          <span><i class="key-line" style="border-color:#19a6ad"></i>正弦投影</span>
+          <span><i class="key-line" style="border-color:#e99451"></i>余弦投影</span>
+        </div>
+      </div>
+      <div class="equation-card">
+        <div class="equation-label">EULER'S FORMULA</div>
+        <div class="big-equation">e<sup>iθ</sup> = cos θ + i sin θ</div>
+        <p>向量长度保持为 1，角度不断变化。它在横轴上的投影是 cos θ，在纵轴上的投影是 sin θ。</p>
+        <div class="formula" style="margin-top:18px;background:#eef8f8;color:#287b80">θ = 2πft</div>
+        <p style="margin-top:13px">频率 f 决定旋转速度。傅里叶分析会用不同转速的复指数，去测量信号中对应频率的含量。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="transform">
+    <div class="section-head">
+      <div class="chapter-no">03</div>
+      <div><h2>从信号得到频谱，再把它拼回来</h2><p class="section-sub">选择不同的信号，观察离散傅里叶变换（DFT）如何找出频率；再截去部分频率，看看重建结果如何变化。</p></div>
+    </div>
+    <div class="fourier-controls">
+      <div class="field"><label for="signalType">输入信号</label><select id="signalType">
+        <option value="pure">单一正弦波</option>
+        <option value="double" selected>两个频率叠加</option>
+        <option value="square">方波</option>
+        <option value="pulse">周期脉冲</option>
+      </select></div>
+      <div class="field"><label for="sampleCount">采样点数</label><select id="sampleCount">
+        <option value="64">64 点</option><option value="128" selected>128 点</option><option value="256">256 点</option>
+      </select></div>
+      <div class="cutoff-field">
+        <label for="cutoff">重建时保留的最高频率（频率编号）</label>
+        <input id="cutoff" type="range" min="1" max="24" value="16">
+        <output id="cutoffValue">16</output>
+      </div>
+    </div>
+    <div class="fourier-grid">
+      <div class="panel">
+        <div class="panel-title"><span>输入信号 · 时域</span><span class="panel-note" id="sampleLabel">128 个采样点</span></div>
+        <canvas id="inputWave" aria-label="离散输入信号的时域波形"></canvas>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><span>离散频谱 · 频域</span><span class="panel-note">每根柱对应一个频率编号</span></div>
+        <canvas id="inputSpectrum" aria-label="离散傅里叶变换计算出的频谱"></canvas>
+        <div class="peaks" id="peakList" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="panel reconstruction-panel">
+      <div class="panel-title"><span>逆变换重建</span><span class="panel-note" id="rebuildLabel">保留 0–16 号频率</span></div>
+      <canvas id="reconstruction" aria-label="原始信号与逆傅里叶变换重建信号的对比"></canvas>
+      <div class="legend">
+        <span><i class="dot" style="background:#aab2c2"></i>原始信号</span>
+        <span><i class="dot" style="background:#735cf5"></i>重建信号</span>
+      </div>
+    </div>
+    <div class="math-row">
+      <div class="math-box"><span>离散傅里叶变换 · DFT</span><code>X[k] = Σ x[n] · e<sup>−i2πkn/N</sup></code></div>
+      <div class="math-box"><span>逆离散傅里叶变换 · IDFT</span><code>x[n] = (1/N) Σ X[k] · e<sup>i2πkn/N</sup></code></div>
+    </div>
+    <div class="insight"><span>↗</span><div><b>拖动重建频率上限：</b>只保留低频时，快速变化的细节会消失；逐渐增加频率，重建波形会越来越接近原信号。频率信息没有凭空消失，只是被选择性地保留或舍弃。</div></div>
+    <div class="bottom-note"><span><strong>提示：</strong>这里使用 DFT 直接计算频谱，便于展示每个频率编号的含义；实际的大规模信号处理通常使用 FFT 加速计算。</span><span>Canvas · 原生 JavaScript</span></div>
+  </section>
+</main>
+
+<footer>傅里叶变换可视化 · Songlll Lab</footer>
+
+<script>
+(function () {
+  "use strict";
+  const COLORS = ["#735cf5", "#19a6ad", "#e99451"];
+  const $ = (id) => document.getElementById(id);
+
+  function prepareCanvas(canvas) {
+    const rect = canvas.getBoundingClientRect();
+    const width = Math.max(280, rect.width || 280);
+    const height = Math.max(160, rect.height || 220);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, width, height };
+  }
+
+  function drawLineChart(canvas, datasets, options) {
+    const setup = prepareCanvas(canvas);
+    const ctx = setup.ctx, w = setup.width, h = setup.height;
+    const left = 38, right = 12, top = 12, bottom = 27;
+    const pw = w - left - right, ph = h - top - bottom;
+    let min = options && options.min !== undefined ? options.min : Infinity;
+    let max = options && options.max !== undefined ? options.max : -Infinity;
+    if (min === Infinity) {
+      datasets.forEach(ds => ds.data.forEach(v => { min = Math.min(min, v); max = Math.max(max, v); }));
+      const pad = Math.max(.15, (max - min) * .16);
+      min -= pad; max += pad;
+    }
+    if (max - min < .01) { max += .5; min -= .5; }
+    const y = (v) => top + (max - v) / (max - min) * ph;
+    const x = (i, n) => left + (i / Math.max(1, n - 1)) * pw;
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.font = "10px system-ui, sans-serif";
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const yy = top + ph * i / 4;
+      const val = max - (max - min) * i / 4;
+      ctx.strokeStyle = "#edf0f5";
+      ctx.beginPath(); ctx.moveTo(left, yy); ctx.lineTo(w - right, yy); ctx.stroke();
+      ctx.fillStyle = "#929bad"; ctx.textAlign = "right";
+      ctx.fillText(val.toFixed(1), left - 7, yy + 3);
+    }
+    ctx.strokeStyle = "#dce1ea";
+    ctx.beginPath(); ctx.moveTo(left, top); ctx.lineTo(left, h - bottom); ctx.lineTo(w - right, h - bottom); ctx.stroke();
+    ctx.fillStyle = "#929bad"; ctx.textAlign = "center";
+    ctx.fillText("0", left, h - 8);
+    ctx.fillText("时间", w - right - 12, h - 8);
+
+    datasets.forEach(ds => {
+      if (!ds.data.length) return;
+      ctx.beginPath();
+      ds.data.forEach((v, i) => {
+        const xx = x(i, ds.data.length), yy = y(v);
+        if (i === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+      });
+      ctx.strokeStyle = ds.color;
+      ctx.lineWidth = ds.width || 2.2;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      if (ds.dash) ctx.setLineDash(ds.dash); else ctx.setLineDash([]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+  }
+
+  function drawSpectrum(canvas, mags, maxBins) {
+    const setup = prepareCanvas(canvas);
+    const ctx = setup.ctx, w = setup.width, h = setup.height;
+    const left = 34, right = 10, top = 12, bottom = 27;
+    const pw = w - left - right, ph = h - top - bottom;
+    const count = Math.min(maxBins, mags.length - 1);
+    let peak = .001;
+    for (let i = 0; i <= count; i++) peak = Math.max(peak, mags[i]);
+    ctx.clearRect(0, 0, w, h);
+    ctx.font = "10px system-ui, sans-serif";
+    for (let j = 0; j <= 4; j++) {
+      const yy = top + ph * j / 4;
+      ctx.strokeStyle = "#edf0f5";
+      ctx.beginPath(); ctx.moveTo(left, yy); ctx.lineTo(w - right, yy); ctx.stroke();
+      ctx.fillStyle = "#929bad"; ctx.textAlign = "right";
+      ctx.fillText((peak * (1 - j / 4)).toFixed(2), left - 6, yy + 3);
+    }
+    const slot = pw / (count + 1);
+    const bw = Math.max(2, Math.min(13, slot * .62));
+    for (let k = 0; k <= count; k++) {
+      const val = mags[k] || 0;
+      const bh = val / peak * ph;
+      const xx = left + k * slot + (slot - bw) / 2;
+      ctx.fillStyle = k === 0 ? "#b5bdca" : "#19a6ad";
+      ctx.globalAlpha = .9;
+      ctx.fillRect(xx, top + ph - bh, bw, bh);
+      ctx.globalAlpha = 1;
+    }
+    ctx.strokeStyle = "#dce1ea";
+    ctx.beginPath(); ctx.moveTo(left, top); ctx.lineTo(left, h - bottom); ctx.lineTo(w - right, h - bottom); ctx.stroke();
+    ctx.fillStyle = "#929bad"; ctx.textAlign = "center";
+    const step = Math.max(1, Math.ceil((count + 1) / 6));
+    for (let k = 0; k <= count; k += step) ctx.fillText(String(k), left + k * slot + slot / 2, h - 8);
+    ctx.fillText("频率编号 k", w - right - 34, h - 8);
+  }
+
+  function dft(samples) {
+    const n = samples.length;
+    const re = new Float64Array(Math.floor(n / 2) + 1);
+    const im = new Float64Array(Math.floor(n / 2) + 1);
+    const mag = new Float64Array(Math.floor(n / 2) + 1);
+    for (let k = 0; k <= Math.floor(n / 2); k++) {
+      let real = 0, imag = 0;
+      for (let j = 0; j < n; j++) {
+        const angle = 2 * Math.PI * k * j / n;
+        real += samples[j] * Math.cos(angle);
+        imag -= samples[j] * Math.sin(angle);
+      }
+      re[k] = real; im[k] = imag;
+      const scale = (k === 0 || (n % 2 === 0 && k === n / 2)) ? 1 / n : 2 / n;
+      mag[k] = Math.hypot(real, imag) * scale;
+    }
+    return { re, im, mag };
+  }
+
+  function makeMixedSignal(n, components) {
+    return Array.from({ length: n }, (_, i) => {
+      const t = i / n;
+      return components.reduce((sum, c) => sum + (c.on ? c.amp * Math.sin(2 * Math.PI * c.freq * t + c.phase * Math.PI / 180) : 0), 0);
+    });
+  }
+
+  function updateMix() {
+    const components = [1, 2, 3].map(i => ({
+      on: $("c" + i).checked,
+      freq: Number($("f" + i).value),
+      amp: Number($("a" + i).value),
+      phase: Number($("p" + i).value)
+    }));
+    components.forEach((c, index) => {
+      $("f" + (index + 1) + "v").textContent = c.freq;
+      $("a" + (index + 1) + "v").textContent = c.amp.toFixed(2);
+      $("p" + (index + 1) + "v").textContent = c.phase + "°";
+    });
+    const samples = makeMixedSignal(256, components);
+    drawLineChart($("mixWave"), [{ data: samples, color: COLORS[0] }]);
+    const spec = dft(samples);
+    drawSpectrum($("mixSpectrum"), spec.mag, 24);
+    const terms = components.filter(c => c.on && c.amp > 0).map(c => {
+      const sign = c.phase < 0 ? " − " : " + ";
+      const phase = Math.abs(c.phase) < 1 ? "" : sign + Math.abs(c.phase) + "°";
+      return (c.amp.toFixed(2) + " sin(2π · " + c.freq + "t" + phase + ")");
+    });
+    $("mixFormula").textContent = terms.length ? "x(t) = " + terms.join(" + ").replace(/\+  \u2212/g, "− ") : "x(t) = 0";
+  }
+
+  document.querySelectorAll(".component-row input").forEach(input => input.addEventListener("input", updateMix));
+
+  // Rotating unit vector: its horizontal and vertical projections trace cosine and sine.
+  const rotorCanvas = $("rotorCanvas");
+  let rotorRunning = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let rotorElapsed = 0, lastFrame = 0;
+  function drawRotor() {
+    const setup = prepareCanvas(rotorCanvas);
+    const ctx = setup.ctx, w = setup.width, h = setup.height;
+    ctx.clearRect(0, 0, w, h);
+    const radius = Math.min(79, h * .29, w * .19);
+    const cx = Math.max(radius + 16, w * .205), cy = h * .49;
+    const speed = Number($("rotorSpeed").value);
+    const theta = rotorElapsed * speed * 2 * Math.PI;
+    const ex = cx + radius * Math.cos(theta);
+    const ey = cy - radius * Math.sin(theta);
+    ctx.font = "10px system-ui, sans-serif";
+    ctx.strokeStyle = "#e3e7ef"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - radius - 12, cy); ctx.lineTo(cx + radius + 12, cy); ctx.moveTo(cx, cy - radius - 12); ctx.lineTo(cx, cy + radius + 12); ctx.stroke();
+    ctx.setLineDash([3, 4]); ctx.strokeStyle = "#c6ccda";
+    ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex, cy); ctx.lineTo(cx, ey); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = COLORS[0]; ctx.lineWidth = 2.8;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.fillStyle = COLORS[0]; ctx.beginPath(); ctx.arc(ex, ey, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#8d96a8"; ctx.textAlign = "center";
+    ctx.fillText("实轴", cx + radius + 7, cy + 15);
+    ctx.fillText("虚轴", cx + 14, cy - radius - 12);
+
+    const x0 = Math.min(w - 105, cx + radius + 34);
+    const x1 = w - 10;
+    const chartW = Math.max(55, x1 - x0);
+    const midY = cy, amp = Math.min(60, h * .23);
+    ctx.strokeStyle = "#e7eaf1"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x0, midY); ctx.lineTo(x1, midY); ctx.stroke();
+    ctx.strokeStyle = COLORS[1]; ctx.lineWidth = 2.1; ctx.beginPath();
+    for (let i = 0; i <= 120; i++) {
+      const a = i / 120 * Math.PI * 2;
+      const xx = x0 + i / 120 * chartW;
+      const yy = midY - Math.sin(a) * amp;
+      if (i === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+    }
+    ctx.stroke();
+    const markerX = x0 + (theta % (Math.PI * 2)) / (Math.PI * 2) * chartW;
+    const markerY = midY - Math.sin(theta) * amp;
+    ctx.strokeStyle = "#c7cdd9"; ctx.setLineDash([3, 4]);
+    ctx.beginPath(); ctx.moveTo(markerX, midY - amp - 8); ctx.lineTo(markerX, midY + amp + 8); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = COLORS[1]; ctx.beginPath(); ctx.arc(markerX, markerY, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#8d96a8"; ctx.textAlign = "left";
+    ctx.fillText("sin θ", x0, midY - amp - 10);
+    ctx.fillStyle = COLORS[2];
+    ctx.beginPath(); ctx.arc(ex, cy, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#8d96a8"; ctx.textAlign = "center";
+    ctx.fillText("cos θ", cx + radius * .52, cy + 17);
+    ctx.fillStyle = "#59637a"; ctx.textAlign = "right";
+    ctx.fillText("θ = " + ((theta * 180 / Math.PI) % 360).toFixed(0) + "°", w - 10, 16);
+  }
+  function animateRotor(timestamp) {
+    if (!lastFrame) lastFrame = timestamp;
+    const dt = Math.min(.05, (timestamp - lastFrame) / 1000);
+    lastFrame = timestamp;
+    if (rotorRunning) rotorElapsed += dt;
+    drawRotor();
+    requestAnimationFrame(animateRotor);
+  }
+  $("pauseRotor").addEventListener("click", () => {
+    rotorRunning = !rotorRunning;
+    $("pauseRotor").textContent = rotorRunning ? "暂停" : "继续";
+  });
+  $("rotorSpeed").addEventListener("input", () => {
+    $("rotorSpeedValue").textContent = Number($("rotorSpeed").value).toFixed(2) + "×";
+    drawRotor();
+  });
+  if (!rotorRunning) $("pauseRotor").textContent = "继续";
+  requestAnimationFrame(animateRotor);
+
+  function makeSignal(type, n) {
+    return Array.from({ length: n }, (_, i) => {
+      const t = i / n;
+      if (type === "pure") return Math.sin(2 * Math.PI * 5 * t);
+      if (type === "double") return .72 * Math.sin(2 * Math.PI * 4 * t) + .48 * Math.sin(2 * Math.PI * 11 * t + .4);
+      if (type === "square") return Math.sin(2 * Math.PI * 3 * t) >= 0 ? .82 : -.82;
+      const phase = (t * 4) % 1;
+      return phase < .18 ? 1 : 0;
+    });
+  }
+
+  function inversePartial(spec, n, maxK) {
+    const out = new Array(n);
+    for (let j = 0; j < n; j++) {
+      let value = spec.re[0] / n;
+      const last = Math.min(maxK, spec.re.length - 1);
+      for (let k = 1; k <= last; k++) {
+        const angle = 2 * Math.PI * k * j / n;
+        const term = spec.re[k] * Math.cos(angle) - spec.im[k] * Math.sin(angle);
+        const isNyquist = n % 2 === 0 && k === n / 2;
+        value += (isNyquist ? 1 : 2) * term / n;
+      }
+      out[j] = value;
+    }
+    return out;
+  }
+
+  function updateFourier() {
+    const n = Number($("sampleCount").value);
+    const signal = makeSignal($("signalType").value, n);
+    const spec = dft(signal);
+    const maxK = Math.min(24, Math.floor(n / 2) - 1);
+    const cutoff = Math.min(maxK, Number($("cutoff").value));
+    $("cutoff").max = String(maxK);
+    $("cutoff").value = String(cutoff);
+    $("cutoffValue").textContent = String(cutoff);
+    $("sampleLabel").textContent = n + " 个采样点";
+    $("rebuildLabel").textContent = "保留 0–" + cutoff + " 号频率";
+    drawLineChart($("inputWave"), [{ data: signal, color: "#548bdc", width: 1.9 }], { min: -1.2, max: 1.2 });
+    drawSpectrum($("inputSpectrum"), spec.mag, maxK);
+
+    const peaks = [];
+    for (let k = 1; k < spec.mag.length; k++) {
+      if (spec.mag[k] > .035) peaks.push({ k, value: spec.mag[k] });
+    }
+    peaks.sort((a, b) => b.value - a.value);
+    $("peakList").innerHTML = peaks.slice(0, 4).map(p => '<span class="peak">k = ' + p.k + ' · ' + p.value.toFixed(2) + '</span>').join("");
+
+    const rebuilt = inversePartial(spec, n, cutoff);
+    drawLineChart($("reconstruction"), [
+      { data: signal, color: "#b5bdca", width: 1.7 },
+      { data: rebuilt, color: COLORS[0], width: 2.3 }
+    ], { min: -1.2, max: 1.2 });
+  }
+
+  ["signalType", "sampleCount", "cutoff"].forEach(id => $(id).addEventListener("input", updateFourier));
+  $("sampleCount").addEventListener("change", updateFourier);
+  window.addEventListener("resize", () => {
+    updateMix();
+    updateFourier();
+    drawRotor();
+  });
+
+  updateMix();
+  updateFourier();
+})();
+</script>
+</body>
+</html>
