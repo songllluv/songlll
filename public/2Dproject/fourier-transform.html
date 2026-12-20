@@ -105,6 +105,63 @@ footer{display:flex;justify-content:space-between;gap:14px;padding:22px 0 38px;c
  .wind-source .plot{height:135px}
  .source-meta{gap:8px 14px}
 }
+
+/* Module 03 — frequency matching experiment */
+.phasor-control-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:11px;margin-bottom:10px}
+.phasor-field{min-width:0;padding:11px 13px;border:1px solid #edf0f5;border-radius:9px;background:#fcfdff}
+.phasor-field>label,.phasor-label-line label{display:block;margin-bottom:7px;color:#747f93;font-size:10px;font-weight:650}
+.phasor-field select{width:100%;min-width:0}
+.phasor-label-line{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.phasor-label-line label{margin:0}
+.phasor-label-line output{color:#5c53c8;font:600 11px var(--mono)}
+.phasor-field input[type=range],.phasor-progress input[type=range]{width:100%;min-width:0;accent-color:var(--purple)}
+.phasor-range-hint{display:flex;justify-content:space-between;gap:8px;margin-top:4px;color:#a0a8b7;font-size:9px}
+.phasor-transport{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px 11px;border:1px solid #edf0f5;border-radius:9px;background:#fff}
+.phasor-transport .btn{min-width:0}
+.phasor-state{margin-left:auto;color:#929bad;font-size:10px;white-space:nowrap}
+.phasor-progress{margin:10px 0 13px;padding:11px 13px;border:1px solid #edf0f5;border-radius:9px;background:#fcfdff}
+.phasor-progress>input{display:block;margin:9px 0 0}
+.phasor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.phasor-panel{min-width:0;overflow:hidden;padding:12px;border:1px solid #e9edf3;border-radius:11px;background:linear-gradient(180deg,#fff,#fcfdff)}
+.phasor-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:31px}
+.phasor-panel-head strong{display:block;color:#333c50;font-size:11px;font-weight:740}
+.phasor-panel-head small{display:block;margin-top:2px;color:#a0a8b7;font:8px var(--mono);letter-spacing:.045em}
+.phasor-chip{flex:none;padding:4px 7px;border:1px solid #edf0f5;border-radius:5px;color:#9099aa;font-size:9px}
+.phasor-canvas{display:block;width:100%;height:220px;min-width:0}
+.phasor-source{height:195px}
+.phasor-unit{height:195px}
+.phasor-sum{height:270px}
+.phasor-response{height:270px}
+.phasor-readout{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:25px;padding-top:5px;border-top:1px solid #f0f2f6;color:#929bad;font-size:9px}
+.phasor-readout strong{color:#566176;font:600 10px var(--mono);text-align:right}
+.phasor-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.phasor-metric{min-width:0;padding:10px;border:1px solid #edf0f5;border-radius:8px;background:#fff}
+.phasor-metric span{display:block;color:#9aa2b2;font-size:9px}
+.phasor-metric strong{display:block;margin-top:4px;overflow-wrap:anywhere;color:#4c5870;font:600 11px var(--mono)}
+.phasor-explain{margin-top:12px;padding:13px 14px;border-radius:9px;background:#f5f7fb}
+.phasor-equation{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.phasor-equation>div{min-width:0}
+.phasor-equation span{display:block;color:#929bad;font-size:9px}
+.phasor-equation strong{display:block;margin-top:3px;color:#46536b;font-size:12px;font-weight:650;overflow-wrap:anywhere}
+.phasor-equation sup,.phasor-equation sub{font-size:.72em}
+.phasor-explain p{margin:10px 0 0;padding-top:9px;border-top:1px solid #e8ecf3;color:#788398;font-size:10px;line-height:1.75}
+@media(max-width:850px){.phasor-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){
+ #tab-winding .module-body{padding:12px}
+ .phasor-control-grid{grid-template-columns:minmax(0,1fr)}
+ .phasor-transport{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .phasor-transport .btn{width:100%;white-space:normal;min-height:34px;padding:7px 5px}
+ .phasor-state{grid-column:1/-1;margin:0;text-align:center}
+ .phasor-grid{grid-template-columns:minmax(0,1fr)}
+ .phasor-canvas{height:205px}
+ .phasor-source,.phasor-unit{height:190px}
+ .phasor-sum,.phasor-response{height:245px}
+ .phasor-readout{align-items:flex-start;flex-direction:column}
+ .phasor-readout strong{text-align:left}
+ .phasor-equation{grid-template-columns:minmax(0,1fr);gap:8px}
+ .phasor-equation>div{display:flex;justify-content:space-between;gap:10px}
+ .phasor-equation strong{text-align:right}
+}
 </style>
 </head>
 <body>
@@ -115,7 +172,7 @@ footer{display:flex;justify-content:space-between;gap:14px;padding:22px 0 38px;c
 <aside class="sidebar"><div class="side-label">EXPERIMENTS / 实验目录</div>
 <button class="module-tab active" data-tab="wave"><span class="module-icon">≋</span><span class="module-text"><strong>波的叠加</strong><small>3D HARMONIC LAYERS</small></span></button>
 <button class="module-tab" data-tab="synthesis"><span class="module-icon">∿</span><span class="module-text"><strong>合成实验室</strong><small>WAVEFORM SYNTHESIS</small></span></button>
-<button class="module-tab" data-tab="winding"><span class="module-icon">⟲</span><span class="module-text"><strong>旋转探针</strong><small>PHASOR & SPIRAL</small></span></button>
+<button class="module-tab" data-tab="winding"><span class="module-icon">∑</span><span class="module-text"><strong>频率匹配</strong><small>DFT / PHASOR SUM</small></span></button>
 <button class="module-tab" data-tab="frequency"><span class="module-icon">▥</span><span class="module-text"><strong>时频 3D</strong><small>3D SPECTRUM</small></span></button>
 <button class="module-tab" data-tab="drawing"><span class="module-icon">♡</span><span class="module-text"><strong>圆周画图</strong><small>FOURIER DRAWING</small></span></button>
 <button class="module-tab" data-tab="filter"><span class="module-icon">⌁</span><span class="module-text"><strong>滤波实验</strong><small>FILTER & AUDIO</small></span></button>
@@ -136,11 +193,69 @@ footer{display:flex;justify-content:space-between;gap:14px;padding:22px 0 38px;c
 <div class="info-strip"><span>↗</span><div><b>观察重点：</b>方波主要由奇次谐波构成；增加谐波后，边缘会越来越陡，但跳变附近仍会出现过冲，这就是 Gibbs 现象。</div></div></div></section>
 
 <section class="module" id="tab-winding">
-<div class="module-head"><div class="module-heading"><span class="number">03</span><div><h2>旋转探针</h2><p>先看原始波形，再观察当前样本怎样乘上旋转因子，最后累加成某个频率的响应。</p></div></div><span class="module-tag">PHASOR / TIME SPIRAL</span></div>
-<div class="module-body"><div class="control-row" style="margin-top:0"><div class="control" style="min-width:145px"><label for="windInput">输入信号</label><select class="select" id="windInput"><option value="double">双频信号（4 + 11）</option><option value="sine">单频信号（5）</option><option value="comb">谐波梳状</option><option value="noise">宽频信号</option><option value="sweep">扫频信号</option></select></div><div class="control"><label for="windFreq">探针频率 k</label><input id="windFreq" type="range" min="1" max="64" value="4"><output id="windFreqV">4</output></div><button class="btn" id="windScan">自动扫描频率</button><button class="btn" id="windAnimate">暂停旋转</button><button class="btn secondary" id="windReset">重置</button></div><div class="control-row" style="margin-top:9px"><div class="control"><label for="windStep">采样进度 n</label><input id="windStep" type="range" min="0" max="256" value="0"><output id="windStepV">0 / 256</output></div><span class="inline-note" id="windVectorReadout">x[0] · θ = 0°</span></div>
-<div class="probe-grid"><div class="subpanel wind-source"><div class="subhead"><strong>原始信号 x[n]</strong><span>TIME DOMAIN / INPUT</span></div><canvas class="plot" id="windSource"></canvas><div class="source-meta"><span>当前采样点 <strong id="windSourceIndex">n = 0</strong></span><span>信号值 <strong id="windSourceValue">0.000</strong></span><span>总采样数 <strong>256</strong></span></div></div><div class="subpanel"><div class="subhead"><strong>旋转探针 uₙ</strong><span>UNIT CIRCLE</span></div><canvas class="plot" id="windingProbe"></canvas><div class="legend"><span><i style="border-color:#1a9eaa"></i>单位旋转向量</span><span><i style="border-color:#e78a5f"></i>样本贡献</span></div></div><div class="subpanel"><div class="subhead"><strong>累积和 Sₘ</strong><span>PARTIAL SUM</span></div><canvas class="plot" id="winding2d"></canvas><div class="legend"><span><i style="border-color:#8278df"></i>累积路径</span><span><i style="border-color:#e78a5f"></i>当前累积向量</span></div></div><div class="subpanel probe-spiral"><div class="subhead"><strong>时间螺旋</strong><span>3D TIME SPIRAL</span></div><div class="stage medium" style="min-height:260px"><span class="stage-label right" id="winding3dStatus">ON DEMAND</span><div class="three-host" id="winding3d" style="min-height:260px"></div></div></div></div>
-<div class="subpanel" style="margin-top:13px"><div class="subhead"><strong>频率响应轨迹</strong><span>k ↑ / COMPLEX COEFFICIENT LOCUS</span></div><canvas class="plot short" id="windResponse"></canvas><div class="inline-note">灰紫色曲线是固定信号的全部频率响应；橙色光点是当前探针 k。拖动 k 或启动「自动扫描频率」，观察光点沿曲线移动。采样进度不会改变这条完整频谱曲线。</div></div>
-<div class="stats"><div class="stat"><span>当前频率幅度</span><strong id="windAmplitude">0.000</strong></div><div class="stat"><span>相对最强频率</span><strong id="windRatio">0%</strong></div><div class="stat"><span>相位角</span><strong id="windPhase">0°</strong></div></div><div class="info-strip"><span>↗</span><div><b>数据流：</b>最上方是被分析的原始信号 x[n]，竖线标出当前采样位置。左下显示旋转因子，右下显示部分和。每一步执行 x[n] · e<sup>−i2πkn/N</sup>，再把结果加到之前的部分和中。原波形与旋转探针、累积和现在放在同一组实验网格里，方便同时对照。频率响应图则汇总整段信号的各个 k。</div></div></div></section>
+<div class="module-head"><div class="module-heading"><span class="number">03</span><div><h2>频率匹配实验</h2><p>选一个频率，让它逐个“检查”原始信号。观察每个样本贡献如何首尾相接，最后形成一个复数结果。</p></div></div><span class="module-tag">DISCRETE FOURIER TRANSFORM</span></div>
+<div class="module-body">
+  <div class="phasor-control-grid">
+    <div class="phasor-field"><label for="windInput">输入信号 x[n]</label><select class="select" id="windInput" block><option value="sine">单频正弦 · k = 5</option><option value="cosine">单频余弦 · k = 5</option><option value="double">双频信号 · k = 4 + 11</option><option value="comb">谐波梳状信号</option><option value="noise">宽频混合信号</option><option value="sweep">连续扫频信号</option><option value="zero">零信号（边界情况）</option></select></div>
+    <div class="phasor-field"><div class="phasor-label-line"><label for="windFreq">检测频率 k</label><output id="windFreqV">5</output></div><input id="windFreq" type="range" min="0" max="128" step="1" value="5"><div class="phasor-range-hint"><span>0 · 直流</span><span>128 · 奈奎斯特</span></div></div>
+  </div>
+  <div class="phasor-transport">
+    <button class="btn" id="windPlay">▶ 播放</button>
+    <button class="btn secondary" id="windPrev">上一采样</button>
+    <button class="btn secondary" id="windNext">下一采样</button>
+    <button class="btn secondary" id="windScan">扫描频率</button>
+    <button class="btn secondary" id="windReset">重置</button>
+    <span class="phasor-state" id="windState">准备就绪 · 0 / 256</span>
+  </div>
+  <div class="phasor-progress">
+    <div class="phasor-label-line"><label for="windStep">已累加样本数 m</label><output id="windStepV">0 / 256</output></div>
+    <input id="windStep" type="range" min="0" max="256" step="1" value="0">
+    <div class="phasor-range-hint"><span>从第 0 个样本开始</span><span>全部 256 个样本</span></div>
+  </div>
+
+  <div class="phasor-grid">
+    <section class="phasor-panel">
+      <div class="phasor-panel-head"><div><strong>01 · 原始信号</strong><small>TIME DOMAIN · x[n]</small></div><span class="phasor-chip">输入</span></div>
+      <canvas class="phasor-canvas phasor-source" id="windSource"></canvas>
+      <div class="phasor-readout"><span id="windSourceIndex">当前样本 n = 0</span><strong id="windSourceValue">x[0] = 0.000</strong></div>
+    </section>
+
+    <section class="phasor-panel">
+      <div class="phasor-panel-head"><div><strong>02 · 旋转因子</strong><small>UNIT PHASOR · e<sup>−i2πkn/N</sup></small></div><span class="phasor-chip">方向</span></div>
+      <canvas class="phasor-canvas phasor-unit" id="windingProbe"></canvas>
+      <div class="phasor-readout"><span id="windAngle">θ = 0°</span><strong id="windUnitValue">uₙ = 1 + 0i</strong></div>
+    </section>
+
+    <section class="phasor-panel">
+      <div class="phasor-panel-head"><div><strong>03 · 向量首尾相接</strong><small>PARTIAL SUM · Sₘ</small></div><span class="phasor-chip">加法</span></div>
+      <canvas class="phasor-canvas phasor-sum" id="winding2d"></canvas>
+      <div class="phasor-readout"><span id="windSumProgress">已连接 0 根向量</span><strong id="windPartialStat">Sₘ / N = 0.000 + 0.000i</strong></div>
+    </section>
+
+    <section class="phasor-panel">
+      <div class="phasor-panel-head"><div><strong>04 · 完整频率响应</strong><small>COMPLEX DFT COEFFICIENTS · X[k]</small></div><span class="phasor-chip">结果</span></div>
+      <canvas class="phasor-canvas phasor-response" id="windResponse"></canvas>
+      <div class="phasor-readout"><span id="windResponseLabel">当前检测 k = 5</span><strong id="windFinalStat">X[5] = 0.000 + 0.000i</strong></div>
+    </section>
+  </div>
+
+  <div class="phasor-metrics">
+    <div class="phasor-metric"><span>当前样本贡献 vₙ</span><strong id="windContributionStat">0.000 + 0.000i</strong></div>
+    <div class="phasor-metric"><span>部分和长度 |Sₘ| / N</span><strong id="windPartialMagnitude">0.000</strong></div>
+    <div class="phasor-metric"><span>完整响应幅度 |X[k]|</span><strong id="windFinalMagnitude">0.000</strong></div>
+    <div class="phasor-metric"><span>已处理比例</span><strong id="windCompletion">0%</strong></div>
+  </div>
+
+  <div class="phasor-explain">
+    <div class="phasor-equation">
+      <div><span>每个样本贡献</span><strong>vₙ = x[n] · e<sup>−i2πkn/N</sup></strong></div>
+      <div><span>逐步累加</span><strong>Sₘ = Σ<sub>n=0</sub><sup>m−1</sup> vₙ</strong></div>
+      <div><span>完整变换</span><strong>X[k] = S<sub>N</sub> / N</strong></div>
+    </div>
+    <p id="windExplanation">现在显示的是单频正弦信号。选择 k = 5，逐步累加 256 个样本，观察最终响应；再把 k 改成 8，对比失配时的抵消。</p>
+  </div>
+</div>
+</section>
 
 <section class="module" id="tab-frequency">
 <div class="module-head"><div class="module-heading"><span class="number">04</span><div><h2>时频 3D</h2><p>把连续多个时刻的频谱沿时间轴铺开，观察双频山脊、连续扫频与离散跳频。</p></div></div><span class="module-tag">THREE.JS / INSTANCEDMESH</span></div>
@@ -169,7 +284,7 @@ footer{display:flex;justify-content:space-between;gap:14px;padding:22px 0 38px;c
 "use strict";
 const $=id=>document.getElementById(id),TAU=Math.PI*2,N=256,HALF=N/2;
 const C={purple:"#6558df",cyan:"#1a9eaa",orange:"#e78a5f",green:"#3b9a7c",ink:"#384359",muted:"#929bad",grid:"#e9edf3"};
-let active="wave",three=null,scenes={},signals={},windTimer=null,windK=4,windSamplePosition=0,windAnimating=true,windAnimationFrame=0,windLastFrame=0,epicycle={coeff:[],time:0,playing:true,shape:"heart",terms:18},audioContext=null,audioNode=null,filterMode="low";
+let active="wave",three=null,scenes={},signals={},epicycle={coeff:[],time:0,playing:true,shape:"heart",terms:18},audioContext=null,audioNode=null,filterMode="low";
 function fit(canvas){const r=canvas.getBoundingClientRect(),w=Math.max(130,r.width),h=Math.max(100,r.height),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);const ctx=canvas.getContext("2d");ctx.setTransform(d,0,0,d,0,0);return{ctx,w,h}}
 function chart(canvas,datasets,min=-1.2,max=1.2){const{ctx,w,h}=fit(canvas),l=35,r=10,t=14,b=23,pw=w-l-r,ph=h-t-b;ctx.clearRect(0,0,w,h);for(let j=0;j<=4;j++){const y=t+ph*j/4;ctx.strokeStyle=C.grid;ctx.beginPath();ctx.moveTo(l,y);ctx.lineTo(w-r,y);ctx.stroke();ctx.fillStyle="#a0a8b6";ctx.font="9px system-ui";ctx.textAlign="right";ctx.fillText((max-(max-min)*j/4).toFixed(1),l-5,y+3)}datasets.forEach(ds=>{ctx.beginPath();ds.data.forEach((v,i)=>{const x=l+i/Math.max(1,ds.data.length-1)*pw,y=t+(max-v)/(max-min)*ph;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.strokeStyle=ds.color;ctx.lineWidth=ds.width||2;ctx.lineJoin="round";ctx.stroke()});ctx.strokeStyle="#dfe4ec";ctx.beginPath();ctx.moveTo(l,t);ctx.lineTo(l,h-b);ctx.lineTo(w-r,h-b);ctx.stroke();ctx.font="9px system-ui";ctx.fillStyle="#9aa2b2";ctx.textAlign="left";ctx.fillText("0",l,h-7);ctx.textAlign="right";ctx.fillText("TIME",w-r,h-7)}
 function spectrum(canvas,values,highlight=-1){const{ctx,w,h}=fit(canvas),l=29,r=8,t=11,b=22,pw=w-l-r,ph=h-t-b,max=Math.max(.01,...values);ctx.clearRect(0,0,w,h);for(let j=0;j<3;j++){const y=t+ph*j/2;ctx.strokeStyle=C.grid;ctx.beginPath();ctx.moveTo(l,y);ctx.lineTo(w-r,y);ctx.stroke()}const slot=pw/values.length,bw=Math.max(1.5,Math.min(9,slot*.68));values.forEach((v,k)=>{const bh=v/max*ph,x=l+k*slot+(slot-bw)/2;ctx.fillStyle=k===highlight?C.purple:(v===0?"#e8ebf1":C.cyan);ctx.globalAlpha=k===highlight?1:.82;ctx.fillRect(x,t+ph-bh,bw,bh);ctx.globalAlpha=1});ctx.font="9px system-ui";ctx.fillStyle="#9aa2b2";ctx.textAlign="left";ctx.fillText("0",l,h-7);ctx.textAlign="right";ctx.fillText("FREQUENCY",w-r,h-7)}
@@ -180,10 +295,10 @@ function harmonicSignal(type,count=9){return Array.from({length:512},(_,i)=>{con
 function sampleSignal(type){return Array.from({length:N},(_,i)=>{const t=i/N;if(type==="sine")return Math.sin(TAU*5*t);if(type==="double")return .8*Math.sin(TAU*4*t)+.53*Math.sin(TAU*11*t+.3);if(type==="comb"){let v=0;for(let k=2;k<=24;k+=2)v+=.7*Math.sin(TAU*k*t)/Math.sqrt(k);return v}if(type==="noise"){let v=0;for(let k=1;k<=30;k++)v+=Math.sin(TAU*k*t+(k*17%9))*.24/Math.sqrt(k);return v}if(type==="sweep")return .8*Math.sin(TAU*(3+10*t)*t);return .5*Math.sin(TAU*4*t)+.6*Math.sin(TAU*9*t+.4)})}
 const tabButtons=[...document.querySelectorAll(".module-tab")],modules=[...document.querySelectorAll(".module")];
 tabButtons.forEach(b=>b.addEventListener("click",()=>activate(b.dataset.tab)));
-function activate(id){active=id;Object.values(scenes).forEach(scene=>scene.stop());tabButtons.forEach(b=>b.classList.toggle("active",b.dataset.tab===id));modules.forEach(m=>m.classList.toggle("active",m.id==="tab-"+id));requestAnimationFrame(()=>{if(id==="wave"){if(waveScene)scenes.wave3d?.start();else initWave3D()}if(id==="winding"){drawWinding();if(windingScene)scenes.winding3d?.start();else initWinding3D();startWindingAnimation()}if(id==="frequency"){if(freqScene)scenes.frequency3d?.start();else initFrequency3D()}if(id==="synthesis")drawSynthesis();if(id==="drawing")drawEpicycles();if(id==="filter")drawFilter()})}
+function activate(id){active=id;Object.values(scenes).forEach(scene=>scene.stop());tabButtons.forEach(b=>b.classList.toggle("active",b.dataset.tab===id));modules.forEach(m=>m.classList.toggle("active",m.id==="tab-"+id));requestAnimationFrame(()=>{if(id==="wave"){if(waveScene)scenes.wave3d?.start();else initWave3D()}if(id==="winding"){drawWinding();if(windPlaying&&!document.hidden&&!windRAF)windRAF=requestAnimationFrame(animateWinding)}if(id==="frequency"){if(freqScene)scenes.frequency3d?.start();else initFrequency3D()}if(id==="synthesis")drawSynthesis();if(id==="drawing")drawEpicycles();if(id==="filter")drawFilter()})}
 
 // Three.js is loaded only when a 3D module is first opened.
-async function loadThree(){if(three)return three;try{let m;try{m=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js")}catch(firstError){try{m=await import("https://unpkg.com/three@0.160.0/build/three.module.js")}catch(secondError){m=await import("https://esm.sh/three@0.160.0")}}three=m;return m}catch(e){$("wave3dStatus").textContent="THREE.JS LOAD FAILED";$("winding3dStatus").textContent="THREE.JS LOAD FAILED";$("freq3dStatus").textContent="THREE.JS LOAD FAILED";return null}}
+async function loadThree(){if(three)return three;try{let m;try{m=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js")}catch(firstError){try{m=await import("https://unpkg.com/three@0.160.0/build/three.module.js")}catch(secondError){m=await import("https://esm.sh/three@0.160.0")}}three=m;return m}catch(e){$("wave3dStatus").textContent="THREE.JS LOAD FAILED";$("freq3dStatus").textContent="THREE.JS LOAD FAILED";return null}}
 function createScene(hostId,initialDistance=13){const T=three,host=$(hostId);if(!T||!host)return null;const old=scenes[hostId];if(old){old.dispose();delete scenes[hostId]}const scene=new T.Scene();scene.background=new T.Color("#fbfcff");scene.fog=new T.Fog("#fbfcff",17,36);const camera=new T.PerspectiveCamera(43,host.clientWidth/Math.max(1,host.clientHeight),.1,100);camera.position.set(initialDistance*.72,initialDistance*.52,initialDistance);camera.lookAt(0,0,0);let renderer;try{renderer=new T.WebGLRenderer({antialias:true,alpha:false})}catch(error){host.innerHTML='<div style="display:grid;place-items:center;min-height:100%;padding:24px;color:#8791a4;font:11px/1.8 system-ui;text-align:center">当前浏览器无法启用 WebGL。<br>二维实验仍可正常使用。</div>';return null}renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.setSize(host.clientWidth,host.clientHeight);renderer.outputColorSpace=T.SRGBColorSpace;host.innerHTML="";host.appendChild(renderer.domElement);scene.add(new T.AmbientLight(0xffffff,.8));const light=new T.DirectionalLight(0xffffff,1.1);light.position.set(5,8,7);scene.add(light);const grid=new T.GridHelper(18,18,"#e1e6ef","#edf0f5");grid.position.y=-2.5;scene.add(grid);
 let dragging=false,px=0,py=0,theta=Math.atan2(camera.position.x,camera.position.z),phi=Math.acos(camera.position.y/ camera.position.length()),radius=camera.position.length();const down=e=>{dragging=true;px=e.clientX;py=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)},move=e=>{if(!dragging)return;theta-=(e.clientX-px)*.008;phi=Math.max(.22,Math.min(1.42,phi+(e.clientY-py)*.006));px=e.clientX;py=e.clientY;place()},up=()=>dragging=false,wheel=e=>{radius=Math.max(7,Math.min(25,radius+e.deltaY*.015));place()},place=()=>{camera.position.set(radius*Math.sin(phi)*Math.sin(theta),radius*Math.cos(phi),radius*Math.sin(phi)*Math.cos(theta));camera.lookAt(0,0,0)};renderer.domElement.addEventListener("pointerdown",down);renderer.domElement.addEventListener("pointermove",move);renderer.domElement.addEventListener("pointerup",up);renderer.domElement.addEventListener("pointercancel",up);renderer.domElement.addEventListener("wheel",wheel,{passive:true});const resize=()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)};const ro=new ResizeObserver(resize);ro.observe(host);let disposed=false,raf=0,update=()=>{};const moduleForHost=hostId==="wave3d"?"wave":hostId==="winding3d"?"winding":"frequency",isVisible=()=>{const rect=host.getBoundingClientRect();return active===moduleForHost&&rect.bottom>0&&rect.top<innerHeight&&rect.right>0&&rect.left<innerWidth&&document.visibilityState!=="hidden"};const animate=()=>{raf=0;if(disposed||!isVisible())return;update(performance.now());renderer.render(scene,camera);raf=requestAnimationFrame(animate)};const startRender=()=>{if(!disposed&&!raf&&isVisible())raf=requestAnimationFrame(animate)},stopRender=()=>{if(raf){cancelAnimationFrame(raf);raf=0}},onVisibility=()=>{if(document.visibilityState==="hidden")stopRender();else startRender()};document.addEventListener("visibilitychange",onVisibility);const handle={scene,camera,renderer,T,setUpdate(fn){update=fn},start:startRender,stop:stopRender,dispose(){disposed=true;stopRender();document.removeEventListener("visibilitychange",onVisibility);ro.disconnect();renderer.dispose();renderer.domElement.removeEventListener("pointerdown",down);renderer.domElement.removeEventListener("pointermove",move);renderer.domElement.removeEventListener("pointerup",up);renderer.domElement.removeEventListener("pointercancel",up);renderer.domElement.removeEventListener("wheel",wheel)}};scenes[hostId]=handle;startRender();return handle}
 
@@ -199,24 +314,191 @@ let synthType="square";
 function drawSynthesis(){const count=Number($("harmonics").value),data=harmonicSignal(synthType,count),n=256,samp=Array.from({length:n},(_,i)=>data[Math.floor(i*data.length/n)]),spec=ampSpectrum(dftReal(samp));chart($("synthWave"),[{data,color:C.purple}],-1.5,1.5);spectrum($("synthSpectrum"),spec.slice(0,65));$("harmonicsV").textContent=count;$("synthType").textContent=synthType.toUpperCase();$("synthCount").textContent=synthType==="sine"?1:(synthType==="square"||synthType==="triangle"?Math.ceil(count/2):count);const reference=harmonicSignal(synthType,127);const err=Math.sqrt(reference.reduce((sum,v,i)=>sum+(v-data[i])**2,0)/reference.length);$("synthError").textContent=err.toFixed(3)}
 $("harmonics").addEventListener("input",drawSynthesis);$("waveTypes").addEventListener("click",e=>{const b=e.target.closest("button[data-wave]");if(!b)return;synthType=b.dataset.wave;document.querySelectorAll("#waveTypes button").forEach(x=>x.classList.toggle("active",x===b));drawSynthesis()});
 
-// Winding machine: phasor sum trace, cardioid and 3D helix.
-let windSignal="double";
-function drawArrow(ctx,x1,y1,x2,y2,color,width=2,dash=[]){ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=width;ctx.lineCap="round";ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);const a=Math.atan2(y2-y1,x2-x1),head=6;ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-head*Math.cos(a-.48),y2-head*Math.sin(a-.48));ctx.lineTo(x2-head*Math.cos(a+.48),y2-head*Math.sin(a+.48));ctx.closePath();ctx.fill();ctx.restore()}
-function drawWindingSource(signal,step,fraction){const{ctx,w,h}=fit($("windSource")),l=36,r=12,t=12,b=24,pw=w-l-r,ph=h-t-b,min=-1.5,max=1.5;ctx.clearRect(0,0,w,h);ctx.font="9px system-ui";for(let j=0;j<=4;j++){const y=t+ph*j/4,v=max-(max-min)*j/4;ctx.strokeStyle=C.grid;ctx.beginPath();ctx.moveTo(l,y);ctx.lineTo(w-r,y);ctx.stroke();ctx.fillStyle="#a0a8b6";ctx.textAlign="right";ctx.fillText(v.toFixed(1),l-6,y+3)}ctx.strokeStyle="#dfe4ec";ctx.beginPath();ctx.moveTo(l,t);ctx.lineTo(l,h-b);ctx.lineTo(w-r,h-b);ctx.stroke();const xAt=n=>l+n/(N-1)*pw,yAt=v=>t+(max-v)/(max-min)*ph;ctx.beginPath();signal.forEach((v,n)=>{if(n===0)ctx.moveTo(xAt(n),yAt(v));else ctx.lineTo(xAt(n),yAt(v))});ctx.strokeStyle=C.ink;ctx.lineWidth=1.8;ctx.lineJoin="round";ctx.stroke();const index=Math.min(N-1,Math.max(0,step)),pos=step===N?N-1:index+fraction,px=xAt(pos),py=yAt(signal[index]);ctx.strokeStyle="#e8a07e";ctx.setLineDash([3,4]);ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(px,t);ctx.lineTo(px,h-b);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=C.orange;ctx.beginPath();ctx.arc(px,py,4,0,TAU);ctx.fill();ctx.fillStyle="#929bad";ctx.textAlign="center";ctx.fillText("0",l,h-7);ctx.fillText("64",xAt(64),h-7);ctx.fillText("128",xAt(128),h-7);ctx.fillText("192",xAt(192),h-7);ctx.fillText("255",xAt(255),h-7);ctx.textAlign="right";ctx.fillText("n",w-r,h-7);$("windSourceIndex").textContent=step===N?"全部完成":"n = "+index;$("windSourceValue").textContent=step===N?"—":signal[index].toFixed(3)}
-function drawWinding(){const signal=sampleSignal(windSignal),step=Math.max(0,Math.min(N,Math.floor(windSamplePosition))),fraction=step===N?0:windSamplePosition-step,sampleIndex=Math.min(step,N-1),angle=-TAU*windK*(step===N?N-1:step+fraction)/N,sample=signal[sampleIndex],maxSample=Math.max(.001,...signal.map(v=>Math.abs(v)));drawWindingSource(signal,step,fraction);const{ctx,w,h}=fit($("windingProbe")),cx=w/2,cy=h/2,R=Math.min(w,h)*.34;ctx.clearRect(0,0,w,h);ctx.strokeStyle=C.grid;ctx.lineWidth=1;for(const r of[R*.5,R]){ctx.beginPath();ctx.arc(cx,cy,r,0,TAU);ctx.stroke()}ctx.beginPath();ctx.moveTo(cx-R-8,cy);ctx.lineTo(cx+R+8,cy);ctx.moveTo(cx,cy-R-8);ctx.lineTo(cx,cy+R+8);ctx.stroke();const ux=Math.cos(angle),uy=Math.sin(angle),tipX=cx+ux*R,tipY=cy-uy*R;ctx.beginPath();ctx.arc(cx,cy,R*.94,angle,angle-.5,true);ctx.strokeStyle="#d9d5fb";ctx.lineWidth=3;ctx.stroke();drawArrow(ctx,cx,cy,tipX,tipY,C.cyan,3);ctx.fillStyle=C.cyan;ctx.beginPath();ctx.arc(tipX,tipY,4,0,TAU);ctx.fill();const contribution=sample/maxSample*R*.72;drawArrow(ctx,cx,cy,cx+ux*contribution,cy-uy*contribution,C.orange,2.3,[4,3]);ctx.fillStyle="#929bad";ctx.font="9px system-ui";ctx.textAlign="left";ctx.fillText("Re",cx+R+4,cy+13);ctx.fillText("Im",cx+6,cy-R-8);ctx.textAlign="center";ctx.fillStyle="#637086";ctx.fillText("uₙ = e⁻ⁱ²πᵏⁿ/ᴺ",cx,Math.min(h-8,cy+R+19));const spec=dftReal(signal),all=ampSpectrum(spec),amp=all[windK],peak=Math.max(...all.slice(1)),ratio=peak>1e-9?amp/peak:0,phase=Math.atan2(spec.im[windK],spec.re[windK])*180/Math.PI,degree=((angle*180/Math.PI)%360+360)%360;$("windAmplitude").textContent=amp.toFixed(3);$("windRatio").textContent=(ratio*100).toFixed(1)+"%";$("windPhase").textContent=phase.toFixed(1)+"°";$("windStep").value=String(step);$("windStepV").textContent=step+" / "+N;$("windVectorReadout").textContent=(step===N?"全部样本已累加":"x["+sampleIndex+"] = "+sample.toFixed(3))+" · θ = "+degree.toFixed(1)+"°";drawWindingSum(signal,step,fraction);drawFrequencyLocus(signal);updateWinding3D()}
-function drawWindingSum(signal,step,fraction){const{ctx,w,h}=fit($("winding2d")),cx=w/2,cy=h/2,R=Math.min(w,h)*.34;ctx.clearRect(0,0,w,h);let x=0,y=0,maxRadius=.001;const points=[{x:0,y:0}];for(let n=0;n<N;n++){const a=-TAU*windK*n/N;x+=signal[n]*Math.cos(a);y+=signal[n]*Math.sin(a);points.push({x,y});maxRadius=Math.max(maxRadius,Math.hypot(x,y))}const scale=R/maxRadius,prev=points[step],next=points[Math.min(step+1,N)],endX=step===N?prev.x:prev.x+(next.x-prev.x)*fraction,endY=step===N?prev.y:prev.y+(next.y-prev.y)*fraction;ctx.strokeStyle=C.grid;ctx.beginPath();ctx.moveTo(cx-R-8,cy);ctx.lineTo(cx+R+8,cy);ctx.moveTo(cx,cy-R-8);ctx.lineTo(cx,cy+R+8);ctx.stroke();for(const r of[R*.5,R]){ctx.beginPath();ctx.arc(cx,cy,r,0,TAU);ctx.strokeStyle="#f0f2f6";ctx.stroke()}ctx.beginPath();for(let n=0;n<=step;n++){const p=points[n];if(n===0)ctx.moveTo(cx,cy);else ctx.lineTo(cx+p.x*scale,cy-p.y*scale)}if(step<N)ctx.lineTo(cx+endX*scale,cy-endY*scale);ctx.strokeStyle="#8278df";ctx.lineWidth=2.5;ctx.lineJoin="round";ctx.lineCap="round";ctx.stroke();drawArrow(ctx,cx,cy,cx+endX*scale,cy-endY*scale,C.orange,2.6);ctx.fillStyle=C.orange;ctx.beginPath();ctx.arc(cx+endX*scale,cy-endY*scale,4,0,TAU);ctx.fill();ctx.fillStyle="#929bad";ctx.font="9px system-ui";ctx.textAlign="left";ctx.fillText("Re",cx+R+5,cy+13);ctx.fillText("Im",cx+6,cy-R-7)}
-function drawFrequencyLocus(signal){const{ctx,w,h}=fit($("windResponse")),cx=w/2,cy=h/2,pad=26,spec=dftReal(signal),points=[];let max=.001;for(let k=0;k<=HALF;k++){const p={x:spec.re[k],y:spec.im[k],mag:Math.hypot(spec.re[k],spec.im[k])};points.push(p);max=Math.max(max,p.mag)}const scale=Math.min((w/2-pad)/max,(h/2-pad)/max),px=k=>cx+points[k].x*scale,py=k=>cy-points[k].y*scale,selected=Math.min(windK,HALF);ctx.clearRect(0,0,w,h);ctx.strokeStyle=C.grid;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(pad,cy);ctx.lineTo(w-pad,cy);ctx.moveTo(cx,pad);ctx.lineTo(cx,h-pad);ctx.stroke();for(const radius of[.33,.66,1]){ctx.beginPath();ctx.arc(cx,cy,Math.min(w/2-pad,h/2-pad)*radius,0,TAU);ctx.strokeStyle="#f0f2f6";ctx.stroke()}ctx.beginPath();points.forEach((p,k)=>{if(k===0)ctx.moveTo(px(k),py(k));else ctx.lineTo(px(k),py(k))});ctx.strokeStyle="#d7d3f3";ctx.lineWidth=1.5;ctx.stroke();ctx.beginPath();for(let k=0;k<=selected;k++){if(k===0)ctx.moveTo(px(k),py(k));else ctx.lineTo(px(k),py(k))}ctx.strokeStyle="#8b80df";ctx.lineWidth=2.5;ctx.stroke();const previous=Math.max(0,selected-1);if(selected>0){ctx.beginPath();ctx.arc(px(previous),py(previous),2.8,0,TAU);ctx.fillStyle="#b5afea";ctx.fill()}for(let k=1;k<=HALF;k++){if(k===selected)continue;const mag=points[k].mag;ctx.beginPath();ctx.arc(px(k),py(k),mag>max*.04?2.2:1.2,0,TAU);ctx.fillStyle=mag>max*.04?C.cyan:"#d6dbe5";ctx.fill()}const x=px(selected),y=py(selected);ctx.strokeStyle="#f2b18f";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,10,0,TAU);ctx.stroke();ctx.fillStyle=C.orange;ctx.beginPath();ctx.arc(x,y,5,0,TAU);ctx.fill();drawArrow(ctx,cx,cy,x,y,C.orange,1.7,[3,3]);ctx.fillStyle="#6f648e";ctx.font="10px system-ui";ctx.textAlign="left";ctx.fillText("k = "+selected+"   |X[k]| = "+(ampSpectrum(spec)[selected]).toFixed(3),12,h-9);ctx.fillStyle="#929bad";ctx.fillText("Im",cx+5,pad-8);ctx.textAlign="right";ctx.fillText("Re",w-pad,cy-7);ctx.textAlign="left";ctx.fillStyle=C.orange;ctx.fillText("当前频率",Math.min(w-65,x+12),Math.max(14,y-10))}
-function updateWind(){windK=Number($("windFreq").value);$("windFreqV").textContent=windK;drawWinding()}
-function animateWinding(now){windAnimationFrame=0;if(active!=="winding"||document.hidden||!windAnimating){windLastFrame=0;return}if(!windLastFrame)windLastFrame=now;const dt=Math.min(.05,(now-windLastFrame)/1000);windLastFrame=now;windSamplePosition=(windSamplePosition+dt*36)%(N+1);drawWinding();windAnimationFrame=requestAnimationFrame(animateWinding)}
-function startWindingAnimation(){if(!windAnimationFrame&&windAnimating&&active==="winding")windAnimationFrame=requestAnimationFrame(animateWinding)}
-$("windInput").addEventListener("change",()=>{windSignal=$("windInput").value;windSamplePosition=0;drawWinding()});
-$("windFreq").addEventListener("input",updateWind);
-$("windStep").addEventListener("input",()=>{windSamplePosition=Number($("windStep").value);windAnimating=false;windLastFrame=0;$("windAnimate").textContent="继续旋转";drawWinding()});
-$("windAnimate").addEventListener("click",()=>{windAnimating=!windAnimating;windLastFrame=0;$("windAnimate").textContent=windAnimating?"暂停旋转":"继续旋转";if(windAnimating)startWindingAnimation()});$("windReset").addEventListener("click",()=>{if(windTimer)clearInterval(windTimer);windTimer=null;$("windScan").textContent="自动扫描频率";$("windFreq").value=4;$("windInput").value="double";windSignal="double";windSamplePosition=0;windAnimating=true;$("windAnimate").textContent="暂停旋转";updateWind();startWindingAnimation()});
-$("windScan").addEventListener("click",()=>{if(windTimer){clearInterval(windTimer);windTimer=null;$("windScan").textContent="自动扫描频率";return}$("windScan").textContent="停止扫描";windTimer=setInterval(()=>{$("windFreq").value=Number($("windFreq").value)>=64?1:Number($("windFreq").value)+1;updateWind()},450)});
-let windingScene=null,windingInitializing=false;async function initWinding3D(){if(windingScene||windingInitializing)return;windingInitializing=true;const T=await loadThree();if(!T){windingInitializing=false;return;}windingScene=createScene("winding3d",9.5);if(!windingScene){windingInitializing=false;return;}const{scene}=windingScene,positions=new Float32Array(N*3),geometry=new T.BufferGeometry();geometry.setAttribute("position",new T.BufferAttribute(positions,3));const line=new T.Line(geometry,new T.LineBasicMaterial({color:0x6558df}));line.frustumCulled=false;scene.add(line);const marker=new T.Mesh(new T.SphereGeometry(.13,18,14),new T.MeshStandardMaterial({color:0x1a9eaa,emissive:0x0a3033,emissiveIntensity:.35}));scene.add(marker);const projectionGeometry=new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3()]);const projection=new T.Line(projectionGeometry,new T.LineBasicMaterial({color:0xe78a5f,transparent:true,opacity:.85}));scene.add(projection);scene.add(new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(0,-3,0),new T.Vector3(0,3,0)]),new T.LineBasicMaterial({color:0x9fa9bd})));windingScene.timeLine=line;windingScene.timeMarker=marker;windingScene.projection=projection;windingScene.positions=positions;updateWinding3D();windingScene.setUpdate(now=>{const n=Math.max(0,Math.min(N-1,Math.floor(windSamplePosition))),p=windingScene.positions,mx=p[n*3],my=p[n*3+1],mz=p[n*3+2];marker.position.set(mx,my,mz);const a=windingScene.projection.geometry.attributes.position;a.setXYZ(0,0,my,0);a.setXYZ(1,mx,my,mz);a.needsUpdate=true});$("winding3dStatus").textContent="TIME-ENCODED PHASOR";drawWinding();windingInitializing=false}
-function updateWinding3D(){if(!windingScene)return;const signal=sampleSignal(windSignal),p=windingScene.positions;for(let n=0;n<N;n++){const angle=-TAU*windK*n/N,v=signal[n];p[n*3]=v*Math.cos(angle)*3.2;p[n*3+1]=(n/(N-1)-.5)*5.8;p[n*3+2]=v*Math.sin(angle)*3.2}const attr=windingScene.timeLine.geometry.attributes.position;attr.needsUpdate=true;windingScene.timeLine.geometry.computeBoundingSphere();const index=Math.max(0,Math.min(N-1,Math.floor(windSamplePosition))),mx=p[index*3],my=p[index*3+1],mz=p[index*3+2];windingScene.timeMarker.position.set(mx,my,mz);const projectionAttr=windingScene.projection.geometry.attributes.position;projectionAttr.setXYZ(0,0,my,0);projectionAttr.setXYZ(1,mx,my,mz);projectionAttr.needsUpdate=true;windingScene.projection.geometry.computeBoundingSphere()}
-
+// Frequency matching experiment — all four views share one discrete sample count m.
+const WIND_N=N;
+let windSignal="sine",windK=5,windM=0,windPlaying=false,windRAF=0,windLastTime=0,windAccumulator=0,windScanTimer=0,windModel=null;
+function windingSignal(type){
+  if(type==="cosine")return Array.from({length:WIND_N},(_,n)=>Math.cos(TAU*5*n/WIND_N));
+  if(type==="zero")return Array(WIND_N).fill(0);
+  return sampleSignal(type);
+}
+function formatComplex(re,im,digits=3){
+  const a=Math.abs(re)<.0005?0:re,b=Math.abs(im)<.0005?0:im;
+  return a.toFixed(digits)+(b<0?" − ":" + ")+Math.abs(b).toFixed(digits)+"i";
+}
+function buildWindingModel(){
+  const signal=windingSignal(windSignal),dft=dftReal(signal),terms=new Array(WIND_N),sums=new Array(WIND_N+1);
+  let re=0,im=0,pathMax=0,maxSample=0;
+  sums[0]={re:0,im:0};
+  for(let n=0;n<WIND_N;n++){
+    const theta=-TAU*windK*n/WIND_N,c=Math.cos(theta),s=Math.sin(theta);
+    const vr=signal[n]*c,vi=signal[n]*s;
+    terms[n]={re:vr,im:vi,theta};
+    re+=vr;im+=vi;
+    sums[n+1]={re,im};
+    pathMax=Math.max(pathMax,Math.hypot(re,im));
+    maxSample=Math.max(maxSample,Math.abs(signal[n]));
+  }
+  windModel={signal,dft,terms,sums,pathMax,maxSample};
+}
+function drawCanvasArrow(ctx,x1,y1,x2,y2,color,width=2,dash=[]){
+  const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);
+  ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=width;ctx.lineCap="round";ctx.setLineDash(dash);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);
+  if(len>5){const a=Math.atan2(dy,dx),head=Math.min(8,Math.max(4,len*.35));ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-head*Math.cos(a-.48),y2-head*Math.sin(a-.48));ctx.lineTo(x2-head*Math.cos(a+.48),y2-head*Math.sin(a+.48));ctx.closePath();ctx.fill()}
+  ctx.restore();
+}
+function drawWindingSource(){
+  const signal=windModel.signal,m=windM,n=Math.min(WIND_N-1,m),{ctx,w,h}=fit($("windSource"));
+  const l=34,r=10,t=12,b=22,pw=w-l-r,ph=h-t-b,maxAmp=Math.max(.5,...signal.map(v=>Math.abs(v)))*1.12;
+  ctx.clearRect(0,0,w,h);ctx.font="9px system-ui";ctx.strokeStyle=C.grid;ctx.fillStyle="#9aa3b3";
+  for(let j=0;j<=4;j++){const y=t+ph*j/4,v=maxAmp-(2*maxAmp)*j/4;ctx.beginPath();ctx.moveTo(l,y);ctx.lineTo(w-r,y);ctx.stroke();ctx.textAlign="right";ctx.fillText(v.toFixed(1),l-5,y+3)}
+  const xAt=i=>l+i/(WIND_N-1)*pw,yAt=v=>t+(maxAmp-v)/(2*maxAmp)*ph;
+  ctx.strokeStyle="#dfe4ec";ctx.beginPath();ctx.moveTo(l,t);ctx.lineTo(l,h-b);ctx.lineTo(w-r,h-b);ctx.stroke();
+  ctx.beginPath();signal.forEach((v,i)=>{if(i===0)ctx.moveTo(xAt(i),yAt(v));else ctx.lineTo(xAt(i),yAt(v))});ctx.strokeStyle=C.ink;ctx.lineWidth=1.8;ctx.lineJoin="round";ctx.stroke();
+  const px=xAt(n),py=yAt(signal[n]);ctx.strokeStyle=C.orange;ctx.lineWidth=1.3;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(px,t);ctx.lineTo(px,h-b);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle=C.orange;ctx.beginPath();ctx.arc(px,py,4.5,0,TAU);ctx.fill();
+  ctx.fillStyle="#98a1b1";ctx.textAlign="left";ctx.fillText("0",l,h-6);ctx.textAlign="center";ctx.fillText("128",xAt(128),h-6);ctx.textAlign="right";ctx.fillText("255",w-r,h-6);
+  $("windSourceIndex").textContent=m===WIND_N?"已读取全部样本":"当前样本 n = "+n;
+  $("windSourceValue").textContent=m===WIND_N?"最后一个样本 x[255] = "+signal[n].toFixed(3):"x["+n+"] = "+signal[n].toFixed(3);
+}
+function drawWindingUnit(){
+  const{ctx,w,h}=fit($("windingProbe")),m=windM,n=Math.min(WIND_N-1,m),term=windModel.terms[n],sample=windModel.signal[n];
+  const theta=term.theta,ux=Math.cos(theta),uy=Math.sin(theta),cx1=w*.28,cx2=w*.74,cy=h*.47,R=Math.min(h*.31,w*.19),maxSample=Math.max(.001,windModel.maxSample);
+  ctx.clearRect(0,0,w,h);ctx.font="9px system-ui";ctx.strokeStyle=C.grid;ctx.lineWidth=1;
+  for(const cx of[cx1,cx2]){ctx.beginPath();ctx.arc(cx,cy,R,0,TAU);ctx.stroke();ctx.beginPath();ctx.moveTo(cx-R-7,cy);ctx.lineTo(cx+R+7,cy);ctx.moveTo(cx,cy-R-7);ctx.lineTo(cx,cy+R+7);ctx.stroke()}
+  // Left: the unit complex factor rotates on the unit circle.
+  drawCanvasArrow(ctx,cx1,cy,cx1+ux*R*.88,cy-uy*R*.88,C.cyan,2.8);
+  ctx.fillStyle=C.cyan;ctx.beginPath();ctx.arc(cx1+ux*R*.88,cy-uy*R*.88,3.5,0,TAU);ctx.fill();
+  // Right: x[n] scales the same direction; a negative sample reverses it automatically.
+  const weighted=sample/maxSample*R*.88;
+  drawCanvasArrow(ctx,cx2,cy,cx2+ux*weighted,cy-uy*weighted,C.orange,2.8);
+  ctx.fillStyle=C.orange;ctx.beginPath();ctx.arc(cx2+ux*weighted,cy-uy*weighted,3.5,0,TAU);ctx.fill();
+  ctx.fillStyle="#68748a";ctx.textAlign="center";ctx.fillText("单位向量 uₙ",cx1,h-12);ctx.fillText("样本贡献 x[n]uₙ",cx2,h-12);
+  ctx.fillStyle="#9aa3b3";ctx.textAlign="left";ctx.fillText("Im",cx1+5,cy-R-7);ctx.fillText("Re",cx1+R+4,cy+12);ctx.fillText("Im",cx2+5,cy-R-7);ctx.fillText("Re",cx2+R+4,cy+12);
+  const degrees=((theta*180/Math.PI)%360+360)%360;
+  $("windAngle").textContent="n = "+n+" · θ = "+degrees.toFixed(1)+"°";
+  $("windUnitValue").textContent="x[n] = "+sample.toFixed(3);
+}
+function drawWindingSum(){
+  const{ctx,w,h}=fit($("winding2d")),m=windM,points=windModel.sums,cx=w/2,cy=h*.48,R=Math.min(w*.42,h*.37);
+  const maxRadius=Math.max(.000001,windModel.pathMax),scale=R/maxRadius;
+  const px=p=>cx+p.re*scale,py=p=>cy-p.im*scale;
+  ctx.clearRect(0,0,w,h);ctx.strokeStyle=C.grid;ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(18,cy);ctx.lineTo(w-12,cy);ctx.moveTo(cx,10);ctx.lineTo(cx,h-27);ctx.stroke();
+  for(const rr of[R*.33,R*.66,R]){ctx.beginPath();ctx.arc(cx,cy,rr,0,TAU);ctx.strokeStyle="#f0f2f6";ctx.stroke()}
+  ctx.fillStyle="#9aa3b3";ctx.font="9px system-ui";ctx.textAlign="left";ctx.fillText("Im",cx+5,12);ctx.textAlign="right";ctx.fillText("Re",w-12,cy-7);
+  // The pale guide shows the path that all N additions would trace.
+  ctx.beginPath();points.forEach((p,i)=>{if(i===0)ctx.moveTo(px(p),py(p));else ctx.lineTo(px(p),py(p))});ctx.strokeStyle="#e9e7f7";ctx.lineWidth=1.3;ctx.stroke();
+  // The completed vectors are connected head-to-tail: each segment is one sample contribution.
+  if(m>0){ctx.beginPath();for(let i=0;i<=m;i++){if(i===0)ctx.moveTo(px(points[i]),py(points[i]));else ctx.lineTo(px(points[i]),py(points[i]))}ctx.strokeStyle="#8b80df";ctx.lineWidth=2.4;ctx.lineJoin="round";ctx.stroke();
+    const stride=Math.max(1,Math.ceil(m/24));for(let i=stride-1;i<m;i+=stride){const a=points[i],b=points[i+1];drawCanvasArrow(ctx,px(a),py(a),px(b),py(b),"#b0a9e9",1.15)}
+  }
+  const current=points[m];
+  // Preview the next vector from the current endpoint; it is not included until the next step.
+  if(m<WIND_N){const term=windModel.terms[m],next={re:current.re+term.re,im:current.im+term.im};drawCanvasArrow(ctx,px(current),py(current),px(next),py(next),C.cyan,2.8,[3,2]);ctx.fillStyle=C.cyan;ctx.beginPath();ctx.arc(px(next),py(next),3,0,TAU);ctx.fill()}
+  // Resultant always starts at the origin and ends at the current partial sum.
+  drawCanvasArrow(ctx,cx,cy,px(current),py(current),C.orange,2.8);
+  ctx.fillStyle=C.orange;ctx.beginPath();ctx.arc(px(current),py(current),4,0,TAU);ctx.fill();
+  ctx.fillStyle="#5c6680";ctx.font="10px system-ui";ctx.textAlign="left";ctx.fillText("Sₘ",Math.min(w-28,px(current)+7),Math.max(15,py(current)-8));
+  const partialRe=current.re/WIND_N,partialIm=current.im/WIND_N;
+  $("windSumProgress").textContent="已连接 "+m+" / "+WIND_N+" 根样本向量";
+  $("windPartialStat").textContent="Sₘ / N = "+formatComplex(partialRe,partialIm);
+  $("windPartialMagnitude").textContent=Math.hypot(partialRe,partialIm).toFixed(3);
+  $("windContributionStat").textContent=m===WIND_N?"已完成":formatComplex(windModel.terms[m].re/WIND_N,windModel.terms[m].im/WIND_N);
+}
+function drawWindingResponse(){
+  const{ctx,w,h}=fit($("windResponse")),cx=w/2,cy=h*.47,pad=25,maxValue=Math.max(.0001,...Array.from({length:HALF+1},(_,k)=>Math.hypot(windModel.dft.re[k],windModel.dft.im[k])));
+  const scale=Math.min((w/2-pad)/maxValue,(h*.39)/maxValue),xAt=k=>cx+windModel.dft.re[k]*scale,yAt=k=>cy-windModel.dft.im[k]*scale;
+  ctx.clearRect(0,0,w,h);ctx.strokeStyle=C.grid;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(12,cy);ctx.lineTo(w-12,cy);ctx.moveTo(cx,9);ctx.lineTo(cx,h-28);ctx.stroke();
+  ctx.beginPath();for(let k=0;k<=HALF;k++){if(k===0)ctx.moveTo(xAt(k),yAt(k));else ctx.lineTo(xAt(k),yAt(k))}ctx.strokeStyle="#d9d5f3";ctx.lineWidth=1.4;ctx.stroke();
+  for(let k=0;k<=HALF;k++){const mag=Math.hypot(windModel.dft.re[k],windModel.dft.im[k]);ctx.beginPath();ctx.arc(xAt(k),yAt(k),k===windK?4:mag>maxValue*.06?2.5:1.25,0,TAU);ctx.fillStyle=k===windK?C.orange:mag>maxValue*.06?C.cyan:"#d6dbe5";ctx.fill()}
+  const sx=xAt(windK),sy=yAt(windK);drawCanvasArrow(ctx,cx,cy,sx,sy,C.orange,2.5);
+  ctx.strokeStyle="#f2b18f";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(sx,sy,9,0,TAU);ctx.stroke();
+  ctx.fillStyle="#929bad";ctx.font="9px system-ui";ctx.textAlign="left";ctx.fillText("Im",cx+5,13);ctx.textAlign="right";ctx.fillText("Re",w-12,cy-6);
+  ctx.textAlign="left";ctx.fillStyle="#6e648f";ctx.fillText("k = "+windK+" · |X[k]| = "+Math.hypot(windModel.dft.re[windK],windModel.dft.im[windK]).toFixed(3),12,h-8);
+  $("windResponseLabel").textContent="当前检测频率 k = "+windK;
+  $("windFinalStat").textContent="X["+windK+"] = "+formatComplex(windModel.dft.re[windK],windModel.dft.im[windK]);
+  $("windFinalMagnitude").textContent=Math.hypot(windModel.dft.re[windK],windModel.dft.im[windK]).toFixed(3);
+}
+function drawWinding(){
+  if(!windModel)buildWindingModel();
+  drawWindingSource();drawWindingUnit();drawWindingSum();drawWindingResponse();
+  $("windStep").value=String(windM);$("windStepV").textContent=windM+" / "+WIND_N;
+  $("windCompletion").textContent=(100*windM/WIND_N).toFixed(0)+"%";
+  $("windFreq").value=String(windK);$("windFreqV").textContent=windK;
+  $("windState").textContent=(windPlaying?"播放中 · ":"已暂停 · ")+windM+" / "+WIND_N;
+  const name=$("windInput").selectedOptions[0]?.textContent||"当前信号";
+  if(windM===WIND_N)$("windExplanation").textContent="已完成全部样本。此时 Sₙ / N 与完整 DFT 系数 X[k] 相同。改变 k，观察复平面中的结果如何变化；自动扫描会逐个检查所有频率。";
+  else $("windExplanation").textContent="正在分析："+name+"。青色虚线是下一根待加入的样本向量；紫色折线是已经首尾相接的向量链；橙色箭头是当前部分和。负样本会让贡献向量自动反向。";
+}
+function stopWindingPlayback(){
+  windPlaying=false;windLastTime=0;windAccumulator=0;
+  if(windRAF){cancelAnimationFrame(windRAF);windRAF=0}
+  $("windPlay").textContent="▶ 播放";
+}
+function animateWinding(now){
+  windRAF=0;
+  if(!windPlaying||active!=="winding"||document.hidden){windLastTime=0;return}
+  if(!windLastTime)windLastTime=now;
+  const dt=Math.min(.08,(now-windLastTime)/1000);windLastTime=now;
+  windAccumulator+=dt*16;
+  const advance=Math.floor(windAccumulator);
+  if(advance>0){windAccumulator-=advance;windM=Math.min(WIND_N,windM+advance);drawWinding()}
+  if(windM>=WIND_N){stopWindingPlayback();drawWinding();return}
+  windRAF=requestAnimationFrame(animateWinding);
+}
+function startWindingPlayback(){
+  if(windM>=WIND_N)windM=0;
+  windPlaying=true;$("windPlay").textContent="Ⅱ 暂停";windLastTime=0;windAccumulator=0;
+  if(active==="winding"&&!document.hidden&&!windRAF)windRAF=requestAnimationFrame(animateWinding);
+  drawWinding();
+}
+function updateWindFrequency(){
+  windK=Math.max(0,Math.min(HALF,Number($("windFreq").value)||0));
+  buildWindingModel();drawWinding();
+}
+function stopFrequencyScan(){
+  if(windScanTimer){clearInterval(windScanTimer);windScanTimer=0}
+  $("windScan").textContent="扫描频率";
+}
+$("windInput").addEventListener("change",()=>{
+  stopWindingPlayback();stopFrequencyScan();windSignal=$("windInput").value;windM=0;buildWindingModel();drawWinding();
+});
+$("windFreq").addEventListener("input",()=>{
+  stopFrequencyScan();updateWindFrequency();
+});
+$("windStep").addEventListener("input",()=>{
+  stopWindingPlayback();windM=Number($("windStep").value);drawWinding();
+});
+$("windPlay").addEventListener("click",()=>{
+  if(windPlaying){stopWindingPlayback();drawWinding()}
+  else startWindingPlayback();
+});
+$("windPrev").addEventListener("click",()=>{
+  stopWindingPlayback();windM=Math.max(0,windM-1);drawWinding();
+});
+$("windNext").addEventListener("click",()=>{
+  stopWindingPlayback();windM=Math.min(WIND_N,windM+1);drawWinding();
+});
+$("windReset").addEventListener("click",()=>{
+  stopWindingPlayback();stopFrequencyScan();windSignal="sine";windK=5;windM=0;
+  $("windInput").value=windSignal;buildWindingModel();drawWinding();
+});
+$("windScan").addEventListener("click",()=>{
+  if(windScanTimer){stopFrequencyScan();return}
+  stopWindingPlayback();windM=WIND_N;windK=0;buildWindingModel();drawWinding();
+  $("windScan").textContent="停止扫描";
+  windScanTimer=setInterval(()=>{
+    if(active!=="winding"||document.hidden)return;
+    windK=windK>=HALF?0:windK+1;
+    buildWindingModel();drawWinding();
+  },140);
+});
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden&&windRAF){cancelAnimationFrame(windRAF);windRAF=0;windLastTime=0}
+  else if(!document.hidden&&windPlaying&&active==="winding"&&!windRAF)windRAF=requestAnimationFrame(animateWinding);
+});
 // 3D frequency columns with InstancedMesh.
 let freqScene=null,freqPulse=true,freqTime=0,freqInitializing=false;
 async function initFrequency3D(){if(freqScene||freqInitializing)return;freqInitializing=true;const T=await loadThree();if(!T){freqInitializing=false;return;}freqScene=createScene("frequency3d",17);if(!freqScene){freqInitializing=false;return;}const{scene}=freqScene,freqBins=48,timeBins=18,total=freqBins*timeBins,geometry=new T.BoxGeometry(.14,1,.19),material=new T.MeshStandardMaterial({color:0x1a9eaa,roughness:.58,metalness:.03}),mesh=new T.InstancedMesh(geometry,material,total);scene.add(mesh);const dummy=new T.Object3D(),colors=[new T.Color("#6558df"),new T.Color("#1a9eaa"),new T.Color("#e78a5f")];for(let t=0;t<timeBins;t++)for(let k=0;k<freqBins;k++){const id=t*freqBins+k;dummy.position.set((k-freqBins/2)*.22,-2,(t-(timeBins-1)/2)*.26);dummy.scale.set(1,.04,1);dummy.updateMatrix();mesh.setMatrixAt(id,dummy.matrix);mesh.setColorAt(id,colors[k%3])}mesh.instanceMatrix.needsUpdate=true;const scanPlane=new T.Mesh(new T.PlaneGeometry(4.6,3.4),new T.MeshBasicMaterial({color:0xe78a5f,transparent:true,opacity:.11,side:T.DoubleSide,depthWrite:false}));scanPlane.rotation.y=Math.PI/2;scanPlane.position.y=-.2;scene.add(scanPlane);const axis=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(-5.5,-2.48,0),new T.Vector3(5.5,-2.48,0)]),new T.LineBasicMaterial({color:0xcbd2df}));scene.add(axis);freqScene.mesh=mesh;freqScene.scanPlane=scanPlane;freqScene.setUpdate((now)=>{freqTime=now*.001*Number($("freqMotion").value);const mode=$("freqPreset").value,scan=Math.floor(freqTime*3)%freqBins;scanPlane.position.x=(scan-freqBins/2)*.22;for(let t=0;t<timeBins;t++){const timeOffset=(t-(timeBins-1)/2)*.16;for(let k=0;k<freqBins;k++){let h=.035;if(mode==="double"){h+=Math.exp(-((k-8)**2)/5)*(1.9+.22*Math.sin(freqTime*1.4+t*.24))+Math.exp(-((k-23)**2)/9)*(1.45+.18*Math.cos(freqTime+t*.19))}else if(mode==="comb"){h+=k%4===0?2.25/(1+k*.025):.025}else if(mode==="noise"){h+=.2+Math.abs(Math.sin(k*12.31+t*2.37)*Math.cos(k*3.71-t*.91))*.95}else if(mode==="sweep"){const center=((freqTime*2.1-timeOffset*5)%freqBins+freqBins)%freqBins;h+=2.35*Math.exp(-((k-center)**2)/7)}else if(mode==="jump"){const step=(Math.floor(freqTime*1.6+t*.19)%4),center=5+step*12;h+=2.4*Math.exp(-((k-center)**2)/3.2)}if(freqPulse)h*=.96+.04*Math.sin(freqTime*3+k*.16+t*.21);const id=t*freqBins+k;dummy.position.set((k-freqBins/2)*.22,-2+h/2,(t-(timeBins-1)/2)*.26);dummy.scale.set(1,Math.max(.035,h),1);dummy.updateMatrix();mesh.setMatrixAt(id,dummy.matrix)}}mesh.instanceMatrix.needsUpdate=true});$("freq3dStatus").textContent="48 BINS × 18 TIME SLICES";freqInitializing=false}
@@ -240,7 +522,7 @@ async function playAudio(data){await stopAudio();const AC=window.AudioContext||w
 $("playOriginal").addEventListener("click",()=>playAudio(original));$("playFiltered").addEventListener("click",()=>playAudio(filteredData().wave));$("stopAudio").addEventListener("click",stopAudio);
 window.addEventListener("resize",()=>{if(active==="synthesis")drawSynthesis();if(active==="winding")drawWinding();if(active==="drawing")drawEpicycles();if(active==="filter")drawFilter()});
 drawSynthesis();drawWinding();drawFilter();epicycle.coeff=makeShapeCoefficients("heart");animateEpicycles();
-const sceneObserver=new IntersectionObserver(entries=>{for(const entry of entries){const id=entry.target.id;if(!entry.isIntersecting){scenes[id]?.stop();continue}if(id==="wave3d"&&active==="wave"){if(waveScene)scenes[id]?.start();else initWave3D()}if(id==="winding3d"&&active==="winding"){if(windingScene)scenes[id]?.start();else initWinding3D()}if(id==="frequency3d"&&active==="frequency"){if(freqScene)scenes[id]?.start();else initFrequency3D()}}},{threshold:.05});["wave3d","winding3d","frequency3d"].forEach(id=>sceneObserver.observe($(id)));
+const sceneObserver=new IntersectionObserver(entries=>{for(const entry of entries){const id=entry.target.id;if(!entry.isIntersecting){scenes[id]?.stop();continue}if(id==="wave3d"&&active==="wave"){if(waveScene)scenes[id]?.start();else initWave3D()}if(id==="winding3d"&&active==="winding"){if(windingScene)scenes[id]?.start();else initWinding3D()}if(id==="frequency3d"&&active==="frequency"){if(freqScene)scenes[id]?.start();else initFrequency3D()}}},{threshold:.05});["wave3d","frequency3d"].forEach(id=>sceneObserver.observe($(id)));
 })();
 </script>
 </body>
