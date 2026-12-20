@@ -250,7 +250,7 @@ footer{display:flex;justify-content:space-between;gap:14px;padding:22px 0 38px;c
     <div class="phasor-equation">
       <div><span>每个样本贡献</span><strong>vₙ = x[n] · e<sup>−i2πkn/N</sup></strong></div>
       <div><span>逐步累加</span><strong>Sₘ = Σ<sub>n=0</sub><sup>m−1</sup> vₙ</strong></div>
-      <div><span>完整变换</span><strong>X[k] = S<sub>N</sub> / N</strong></div>
+      <div><span>完整变换</span><strong>X[k] = S<sub>N</sub></strong></div>
     </div>
     <p id="windExplanation">现在显示的是单频正弦信号。选择 k = 5，逐步累加 256 个样本，观察最终响应；再把 k 改成 8，对比失配时的抵消。</p>
   </div>
@@ -327,7 +327,7 @@ function formatComplex(re,im,digits=3){
   return a.toFixed(digits)+(b<0?" − ":" + ")+Math.abs(b).toFixed(digits)+"i";
 }
 function buildWindingModel(){
-  const signal=windingSignal(windSignal),dft=dftReal(signal),terms=new Array(WIND_N),sums=new Array(WIND_N+1);
+  const signal=windingSignal(windSignal),normalized=dftReal(signal),dft={re:Float64Array.from(normalized.re,v=>v*WIND_N),im:Float64Array.from(normalized.im,v=>v*WIND_N)},terms=new Array(WIND_N),sums=new Array(WIND_N+1);
   let re=0,im=0,pathMax=0,maxSample=0;
   sums[0]={re:0,im:0};
   for(let n=0;n<WIND_N;n++){
@@ -401,11 +401,10 @@ function drawWindingSum(){
   drawCanvasArrow(ctx,cx,cy,px(current),py(current),C.orange,2.8);
   ctx.fillStyle=C.orange;ctx.beginPath();ctx.arc(px(current),py(current),4,0,TAU);ctx.fill();
   ctx.fillStyle="#5c6680";ctx.font="10px system-ui";ctx.textAlign="left";ctx.fillText("Sₘ",Math.min(w-28,px(current)+7),Math.max(15,py(current)-8));
-  const partialRe=current.re/WIND_N,partialIm=current.im/WIND_N;
   $("windSumProgress").textContent="已连接 "+m+" / "+WIND_N+" 根样本向量";
-  $("windPartialStat").textContent="Sₘ / N = "+formatComplex(partialRe,partialIm);
-  $("windPartialMagnitude").textContent=Math.hypot(partialRe,partialIm).toFixed(3);
-  $("windContributionStat").textContent=m===WIND_N?"已完成":formatComplex(windModel.terms[m].re/WIND_N,windModel.terms[m].im/WIND_N);
+  $("windPartialStat").textContent="Sₘ = "+formatComplex(current.re,current.im);
+  $("windPartialMagnitude").textContent=Math.hypot(current.re,current.im).toFixed(3);
+  $("windContributionStat").textContent=m===WIND_N?"已完成":formatComplex(windModel.terms[m].re,windModel.terms[m].im);
 }
 function drawWindingResponse(){
   const{ctx,w,h}=fit($("windResponse")),cx=w/2,cy=h*.47,pad=25,maxValue=Math.max(.0001,...Array.from({length:HALF+1},(_,k)=>Math.hypot(windModel.dft.re[k],windModel.dft.im[k])));
@@ -429,7 +428,7 @@ function drawWinding(){
   $("windFreq").value=String(windK);$("windFreqV").textContent=windK;
   $("windState").textContent=(windPlaying?"播放中 · ":"已暂停 · ")+windM+" / "+WIND_N;
   const name=$("windInput").selectedOptions[0]?.textContent||"当前信号";
-  if(windM===WIND_N)$("windExplanation").textContent="已完成全部样本。此时 Sₙ / N 与完整 DFT 系数 X[k] 相同。改变 k，观察复平面中的结果如何变化；自动扫描会逐个检查所有频率。";
+  if(windM===WIND_N)$("windExplanation").textContent="已完成全部样本。此时 Sₙ 与完整 DFT 系数 X[k] 相同。改变 k，观察复平面中的结果如何变化；自动扫描会逐个检查所有频率。";
   else $("windExplanation").textContent="正在分析："+name+"。青色虚线是下一根待加入的样本向量；紫色折线是已经首尾相接的向量链；橙色箭头是当前部分和。负样本会让贡献向量自动反向。";
 }
 function stopWindingPlayback(){
@@ -522,7 +521,7 @@ async function playAudio(data){await stopAudio();const AC=window.AudioContext||w
 $("playOriginal").addEventListener("click",()=>playAudio(original));$("playFiltered").addEventListener("click",()=>playAudio(filteredData().wave));$("stopAudio").addEventListener("click",stopAudio);
 window.addEventListener("resize",()=>{if(active==="synthesis")drawSynthesis();if(active==="winding")drawWinding();if(active==="drawing")drawEpicycles();if(active==="filter")drawFilter()});
 drawSynthesis();drawWinding();drawFilter();epicycle.coeff=makeShapeCoefficients("heart");animateEpicycles();
-const sceneObserver=new IntersectionObserver(entries=>{for(const entry of entries){const id=entry.target.id;if(!entry.isIntersecting){scenes[id]?.stop();continue}if(id==="wave3d"&&active==="wave"){if(waveScene)scenes[id]?.start();else initWave3D()}if(id==="winding3d"&&active==="winding"){if(windingScene)scenes[id]?.start();else initWinding3D()}if(id==="frequency3d"&&active==="frequency"){if(freqScene)scenes[id]?.start();else initFrequency3D()}}},{threshold:.05});["wave3d","frequency3d"].forEach(id=>sceneObserver.observe($(id)));
+const sceneObserver=new IntersectionObserver(entries=>{for(const entry of entries){const id=entry.target.id;if(!entry.isIntersecting){scenes[id]?.stop();continue}if(id==="wave3d"&&active==="wave"){if(waveScene)scenes[id]?.start();else initWave3D()}if(id==="frequency3d"&&active==="frequency"){if(freqScene)scenes[id]?.start();else initFrequency3D()}}},{threshold:.05});["wave3d","frequency3d"].forEach(id=>sceneObserver.observe($(id)));
 })();
 </script>
 </body>
