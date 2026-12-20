@@ -131,6 +131,8 @@ footer{display:flex;justify-content:space-between;gap:14px;padding:22px 0 38px;c
 .phasor-source{height:195px}
 .phasor-unit{height:195px}
 .phasor-sum{height:270px}
+.phasor-contribution{height:220px}
+.phasor-contribution-math{margin-top:7px;padding:7px 8px;border-radius:6px;background:#f5f7fb;color:#58647b;font:10px/1.6 var(--mono);overflow-wrap:anywhere}
 .phasor-response{height:270px}
 .phasor-readout{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:25px;padding-top:5px;border-top:1px solid #f0f2f6;color:#929bad;font-size:9px}
 .phasor-readout strong{color:#566176;font:600 10px var(--mono);text-align:right}
@@ -155,7 +157,7 @@ footer{display:flex;justify-content:space-between;gap:14px;padding:22px 0 38px;c
  .phasor-grid{grid-template-columns:minmax(0,1fr)}
  .phasor-canvas{height:205px}
  .phasor-source,.phasor-unit{height:190px}
- .phasor-sum,.phasor-response{height:245px}
+ .phasor-sum,.phasor-response{height:245px}.phasor-contribution{height:205px}
  .phasor-readout{align-items:flex-start;flex-direction:column}
  .phasor-readout strong{text-align:left}
  .phasor-equation{grid-template-columns:minmax(0,1fr);gap:8px}
@@ -242,13 +244,20 @@ footer{display:flex;justify-content:space-between;gap:14px;padding:22px 0 38px;c
     </section>
 
     <section class="phasor-panel">
-      <div class="phasor-panel-head"><div><strong>03 · 向量首尾相接</strong><small>PARTIAL SUM · Sₘ</small></div><span class="phasor-chip">加法</span></div>
+      <div class="phasor-panel-head"><div><strong>03 · 计算单个样本的贡献</strong><small>WEIGHTED PHASOR · vₙ = x[n]uₙ</small></div><span class="phasor-chip">乘法</span></div>
+      <canvas class="phasor-canvas phasor-contribution" id="windContribution"></canvas>
+      <div class="phasor-readout"><span id="windContributionInput">x[n] = 0.000</span><strong id="windContributionValue">vₙ = 0.000 + 0.000i</strong></div>
+      <div class="phasor-contribution-math" id="windContributionMath">vₙ = x[n] × (cos θ + i sin θ)</div>
+    </section>
+
+    <section class="phasor-panel">
+      <div class="phasor-panel-head"><div><strong>04 · 向量首尾相接</strong><small>PARTIAL SUM · Sₘ</small></div><span class="phasor-chip">加法</span></div>
       <canvas class="phasor-canvas phasor-sum" id="winding2d"></canvas>
       <div class="phasor-readout"><span id="windSumProgress">已连接 0 根向量</span><strong id="windPartialStat">Sₘ = 0.000 + 0.000i</strong></div>
     </section>
 
     <section class="phasor-panel">
-      <div class="phasor-panel-head"><div><strong>04 · 完整频率响应</strong><small>COMPLEX DFT COEFFICIENTS · X[k]</small></div><span class="phasor-chip">结果</span></div>
+      <div class="phasor-panel-head"><div><strong>05 · 完整频率响应</strong><small>COMPLEX DFT COEFFICIENTS · X[k]</small></div><span class="phasor-chip">结果</span></div>
       <div class="phasor-spectrum-legend"><span><i class="final-key"></i>完整幅度谱 A[k]</span><span><i class="partial-key"></i>当前部分谱 |Sₘ[k]|</span></div><canvas class="phasor-canvas phasor-response" id="windResponse" aria-label="点击选择频率的幅度频谱，紫色曲线随采样进度变化"></canvas><div class="phasor-phase-head"><strong>相位谱 ∠X[k]</strong><span>PHASE / −180° … +180°</span></div><canvas class="phasor-canvas phasor-phase" id="windPhase" aria-label="各频率分量的相位角，点击可选择频率"></canvas>
       <div class="phasor-readout phasor-response-readout"><span id="windResponseLabel">当前检测 k = 5</span><strong id="windFinalStat">X[5] = 0.000 + 0.000i</strong></div><div class="phasor-spectrum-summary"><span>幅度 A[k] <strong id="windFinalAmplitude">1.000</strong></span><span>相位 ∠X[k] <strong id="windFinalPhase">−90.0°</strong></span></div>
     </section>
@@ -408,6 +417,26 @@ function drawWindingUnit(){
   $("windAngle").textContent="n = "+n+" · θ = "+degrees.toFixed(1)+"°";
   $("windUnitValue").textContent="x[n] = "+sample.toFixed(3);
 }
+function drawWindingContribution(){
+  const{ctx,w,h}=fit($("windContribution")),m=windM,n=Math.min(WIND_N-1,m),term=windModel.terms[n],sample=windModel.signal[n];
+  const ux=Math.cos(term.theta),uy=Math.sin(term.theta),vx=term.re,vy=term.im;
+  const cx=w*.47,cy=h*.52,R=Math.min(w*.31,h*.37),unitScale=R,weightedScale=R/Math.max(1,Math.abs(sample));
+  ctx.clearRect(0,0,w,h);ctx.font="9px system-ui";
+  ctx.strokeStyle=C.grid;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(13,cy);ctx.lineTo(w-12,cy);ctx.moveTo(cx,10);ctx.lineTo(cx,h-27);ctx.stroke();
+  ctx.fillStyle="#98a1b1";ctx.textAlign="left";ctx.fillText("Im",cx+5,12);ctx.textAlign="right";ctx.fillText("Re",w-12,cy-7);
+  const drawVector=(x,y,color,width,dash=[])=>drawCanvasArrow(ctx,cx,cy,cx+x,cy-y,color,width,dash);
+  drawVector(ux*unitScale,uy*unitScale,C.cyan,2.1,[4,3]);
+  drawVector(vx*weightedScale,vy*weightedScale,C.orange,3);
+  const endX=cx+vx*weightedScale,endY=cy-vy*weightedScale;
+  ctx.strokeStyle="#e4a17e";ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(endX,cy);ctx.lineTo(endX,endY);ctx.lineTo(cx,endY);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle=C.cyan;ctx.fillText("uₙ（单位长度）",14,17);
+  ctx.fillStyle=C.orange;ctx.fillText("vₙ = x[n]uₙ",14,31);
+  ctx.fillStyle="#7f899b";ctx.textAlign="center";ctx.fillText("Re(vₙ) = "+vx.toFixed(3),cx, h-10);
+  ctx.textAlign="right";ctx.fillText("Im(vₙ) = "+vy.toFixed(3),w-12,Math.max(18,endY-7));
+  $("windContributionInput").textContent="x["+n+"] = "+sample.toFixed(3);
+  $("windContributionValue").textContent="vₙ = "+formatComplex(vx,vy);
+  $("windContributionMath").textContent="vₙ = "+sample.toFixed(3)+" × ("+ux.toFixed(3)+" "+(uy<0?"− ":"+ ")+Math.abs(uy).toFixed(3)+"i) = "+formatComplex(vx,vy);
+}
 function drawWindingSum(){
   const{ctx,w,h}=fit($("winding2d")),m=windM,points=windModel.sums,cx=w/2,cy=h*.48,R=Math.min(w*.42,h*.37);
   const maxRadius=Math.max(.000001,windModel.pathMax),scale=R/maxRadius;
@@ -471,7 +500,7 @@ function drawWindingResponse(){
 }
 function drawWinding(){
   if(!windModel)buildWindingModel();
-  drawWindingSource();drawWindingUnit();drawWindingSum();drawWindingResponse();
+  drawWindingSource();drawWindingUnit();drawWindingContribution();drawWindingSum();drawWindingResponse();
   $("windStep").value=String(windM);$("windStepV").textContent=windM+" / "+WIND_N;
   $("windCompletion").textContent=(100*windM/WIND_N).toFixed(0)+"%";
   $("windFreq").value=String(windK);$("windFreqV").textContent=windK;
