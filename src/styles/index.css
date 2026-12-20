@@ -246,6 +246,10 @@ select {
     font-weight: 700;
 }
 
+.home-hero-actions a:last-child {
+    margin-right: 12px;
+}
+
 .home-hero-actions a:hover {
     color: #1d2f70;
     background: #e8edff;
