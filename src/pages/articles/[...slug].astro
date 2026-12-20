@@ -2,7 +2,6 @@
 import { getCollection } from "astro:content";
 import Html from "../../layouts/Html.astro";
 
-// 生成所有文章的静态路径
 export async function getStaticPaths() {
   const posts = await getCollection("articles");
   return posts.map((post) => ({
@@ -13,13 +12,46 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content } = await post.render();
+
+const allSeries = await getCollection("series");
+const currentSeries = post.data.series
+  ? allSeries.find((item) => item.slug === post.data.series)
+  : undefined;
+const seriesPosts = currentSeries
+  ? (await getCollection("articles"))
+      .filter((item) => item.data.series === currentSeries.slug)
+      .sort((a, b) =>
+        (a.data.seriesOrder ?? Number.MAX_SAFE_INTEGER) -
+        (b.data.seriesOrder ?? Number.MAX_SAFE_INTEGER)
+      )
+  : [];
+const currentIndex = seriesPosts.findIndex((item) => item.slug === post.slug);
+const previousPost = currentIndex > 0 ? seriesPosts[currentIndex - 1] : undefined;
+const nextPost = currentIndex >= 0 ? seriesPosts[currentIndex + 1] : undefined;
+const chapterNumber = post.data.seriesOrder ?? (currentIndex >= 0 ? currentIndex + 1 : undefined);
 ---
 
 <Html title={post.data.title}>
+  {currentSeries && (
+    <div class="series-article-context">
+      <a href={`/series/${currentSeries.slug}/`}>{currentSeries.data.title}</a>
+      {chapterNumber !== undefined && <span> · 第 {chapterNumber} 篇</span>}
+    </div>
+  )}
   <main class="card markdown-document" id="content">
     <article class="markdown-content">
       <Content />
     </article>
+    {currentSeries && (
+      <nav class="series-chapter-nav" aria-label="系列文章导航">
+        {previousPost ? (
+          <a href={`/articles/${previousPost.slug}/`}>← {previousPost.data.title}</a>
+        ) : <span />}
+        {nextPost ? (
+          <a href={`/articles/${nextPost.slug}/`}>{nextPost.data.title} →</a>
+        ) : <a href={`/series/${currentSeries.slug}/`}>返回系列目录</a>}
+      </nav>
+    )}
   </main>
 </Html>
 
