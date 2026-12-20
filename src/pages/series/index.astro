@@ -1,0 +1,45 @@
+---
+import Html from "../../layouts/Html.astro";
+import { getCollection } from "astro:content";
+
+const seriesList = (await getCollection("series"))
+    .sort((a, b) => (b.data.date ?? "").localeCompare(a.data.date ?? ""));
+const articles = await getCollection("articles");
+const statusLabels = {
+    ongoing: "连载中",
+    completed: "已完结",
+    paused: "暂停更新",
+};
+---
+
+<Html title="系列 · Songlll">
+    <main class="listing-page">
+        <header class="page-intro">
+            <h1>系列</h1>
+            <p>由多篇文章组成的连续内容。</p>
+        </header>
+        <section class="card" aria-label="文章系列">
+            {seriesList.length > 0 ? (
+                <ul class="series-list">
+                    {seriesList.map((item) => {
+                        const count = articles.filter((post) => post.data.series === item.slug).length;
+                        return (
+                            <li class="series-item">
+                                <div class="series-main">
+                                    <h2><a href={`/series/${item.slug}/`}>{item.data.title}</a></h2>
+                                    <p>{item.data.desc}</p>
+                                </div>
+                                <div class="series-meta">
+                                    <span>{statusLabels[item.data.status]}</span>
+                                    <span>{count} 篇文章</span>
+                                </div>
+                            </li>
+                        );
+                    })}
+                </ul>
+            ) : (
+                <p>暂时还没有系列。</p>
+            )}
+        </section>
+    </main>
+</Html>

@@ -3,12 +3,24 @@ import Html from "../layouts/Html.astro";
 import { getCollection } from "astro:content";
 
 const articleOrder = ["0000001", "0000003", "0000005", "0000004", "0000006"];
-const sortArticles = (a, b) => articleOrder.indexOf(a.slug) - articleOrder.indexOf(b.slug);
+const sortArticles = (a, b) => {
+    const aIndex = articleOrder.indexOf(a.slug);
+    const bIndex = articleOrder.indexOf(b.slug);
+    if (aIndex !== -1 || bIndex !== -1) {
+        if (aIndex === -1) return 1;
+        if (bIndex === -1) return -1;
+        return aIndex - bIndex;
+    }
+    return (b.data.date ?? "").localeCompare(a.data.date ?? "");
+};
 
 const postList = (await getCollection("articles"))
     .filter((post) => post.slug !== "0000002")
     .sort(sortArticles);
 const featuredPosts = postList.slice(0, 4);
+const seriesList = (await getCollection("series"))
+    .sort((a, b) => (b.data.date ?? "").localeCompare(a.data.date ?? ""));
+const featuredSeries = seriesList.slice(0, 3);
 
 const projects = [
     { name: "OI Remake Game", url: "/repost/oi-remake-game/index.html", detail: "项目说明", detailUrl: "/repost-docs/oi-remake-game/README" },
@@ -29,6 +41,7 @@ const projects = [
                 <div class="home-hero-actions">
                     <a href="/about/">关于我</a>
                     <a href="/articles/">文章</a>
+                    <a href="/series/">系列</a>
                     <a href="/project/">项目</a>
                 </div>
             </div>
@@ -48,6 +61,25 @@ const projects = [
                 {featuredPosts.length === 0 && <p>暂时还没有文章。</p>}
             </div>
         </section>
+
+        {featuredSeries.length > 0 && (
+            <section class="content-section" id="series">
+                <div class="card">
+                    <div class="section-heading">
+                        <h2>系列</h2>
+                        <a class="section-more" href="/series/">全部系列 →</a>
+                    </div>
+                    <ul class="link-list">
+                        {featuredSeries.map((item) => (
+                            <li>
+                                <a href={`/series/${item.slug}/`}>{item.data.title}</a>
+                                <span>{item.data.desc}</span>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            </section>
+        )}
 
         <section class="content-section" id="projects">
             <div class="card">

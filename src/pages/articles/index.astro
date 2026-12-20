@@ -3,7 +3,16 @@ import Html from "../../layouts/Html.astro";
 import { getCollection } from "astro:content";
 
 const articleOrder = ["0000001", "0000003", "0000005", "0000004", "0000006"];
-const sortArticles = (a, b) => articleOrder.indexOf(a.slug) - articleOrder.indexOf(b.slug);
+const sortArticles = (a, b) => {
+    const aIndex = articleOrder.indexOf(a.slug);
+    const bIndex = articleOrder.indexOf(b.slug);
+    if (aIndex !== -1 || bIndex !== -1) {
+        if (aIndex === -1) return 1;
+        if (bIndex === -1) return -1;
+        return aIndex - bIndex;
+    }
+    return (b.data.date ?? "").localeCompare(a.data.date ?? "");
+};
 
 const posts = (await getCollection("articles"))
     .filter((post) => post.slug !== "0000002")
@@ -14,13 +23,18 @@ const posts = (await getCollection("articles"))
     <main class="listing-page">
         <header class="page-intro">
             <h1>文章</h1>
-            <p>写过的文章与学习记录。</p>
+            <p>写过的文章与学习记录。连续内容可以在 <a href="/series/">文章系列</a> 中浏览。</p>
         </header>
         <section class="card" aria-label="文章列表">
             {posts.length > 0 ? (
                 <ul class="link-list">
                     {posts.map((post) => (
-                        <li><a href={`/articles/${post.slug}/`}>{post.data.title}</a></li>
+                        <li>
+                            <a href={`/articles/${post.slug}/`}>{post.data.title}</a>
+                            {post.data.series && (
+                                <span><a href={`/series/${post.data.series}/`}>所属系列</a></span>
+                            )}
+                        </li>
                     ))}
                 </ul>
             ) : <p>暂时还没有文章。</p>}

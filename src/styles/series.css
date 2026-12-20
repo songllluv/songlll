@@ -1,0 +1,150 @@
+/* ===== Article series ===== */
+
+.series-list,
+.series-chapter-list {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.series-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 16px 2px;
+    border-bottom: 1px solid var(--line);
+}
+
+.series-item:first-child {
+    padding-top: 0;
+}
+
+.series-item:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.series-main {
+    min-width: 0;
+}
+
+.series-main h2 {
+    margin: 0;
+    font-size: 1.08rem;
+}
+
+.series-main h2 a {
+    color: var(--text);
+    text-decoration: none;
+}
+
+.series-main h2 a:hover {
+    color: var(--accent);
+}
+
+.series-main p {
+    margin: 5px 0 0;
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.series-meta {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.series-intro .series-meta {
+    margin-top: 12px;
+}
+
+.series-back-link {
+    display: inline-block;
+    margin-bottom: 12px;
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.series-directory-title {
+    margin: 0 0 12px;
+    font-size: 1.1rem;
+}
+
+.series-chapter-list li {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding: 12px 2px;
+    border-bottom: 1px solid var(--line);
+}
+
+.series-chapter-list li:last-child {
+    border-bottom: 0;
+}
+
+.series-chapter-number {
+    flex: 0 0 2.2em;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.series-chapter-list a {
+    color: var(--text);
+    font-weight: 560;
+    text-decoration: none;
+}
+
+.series-chapter-list a:hover,
+.series-back-link:hover {
+    color: var(--accent);
+}
+
+.series-article-context {
+    width: min(920px, calc(100% - 40px));
+    margin: 28px auto -18px;
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.series-article-context a {
+    color: var(--primary-strong);
+}
+
+.series-chapter-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 22px;
+    margin-top: 30px;
+    border-top: 1px solid var(--line);
+    font-size: 14px;
+}
+
+.series-chapter-nav a {
+    max-width: 48%;
+}
+
+@media (max-width: 720px) {
+    .series-item {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .series-article-context {
+        width: calc(100% - 28px);
+        margin-top: 18px;
+    }
+
+    .series-chapter-nav {
+        flex-direction: column;
+    }
+
+    .series-chapter-nav a {
+        max-width: 100%;
+    }
+}

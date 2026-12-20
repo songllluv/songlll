@@ -1,0 +1,57 @@
+---
+import Html from "../../layouts/Html.astro";
+import { getCollection } from "astro:content";
+
+export async function getStaticPaths() {
+    const seriesList = await getCollection("series");
+    return seriesList.map((item) => ({
+        params: { slug: item.slug },
+        props: { item },
+    }));
+}
+
+const { item } = Astro.props;
+const articles = (await getCollection("articles"))
+    .filter((post) => post.data.series === item.slug)
+    .sort((a, b) => {
+        const orderDiff =
+            (a.data.seriesOrder ?? Number.MAX_SAFE_INTEGER) -
+            (b.data.seriesOrder ?? Number.MAX_SAFE_INTEGER);
+        return orderDiff || a.slug.localeCompare(b.slug);
+    });
+
+const statusLabels = {
+    ongoing: "连载中",
+    completed: "已完结",
+    paused: "暂停更新",
+};
+---
+
+<Html title={`${item.data.title} · 系列 · Songlll`}>
+    <main class="listing-page">
+        <header class="page-intro series-intro">
+            <a class="series-back-link" href="/series/">← 全部系列</a>
+            <h1>{item.data.title}</h1>
+            <p>{item.data.desc}</p>
+            <div class="series-meta">
+                <span>{statusLabels[item.data.status]}</span>
+                <span>{articles.length} 篇文章</span>
+            </div>
+        </header>
+        <section class="card" aria-label="系列目录">
+            <h2 class="series-directory-title">目录</h2>
+            {articles.length > 0 ? (
+                <ol class="series-chapter-list">
+                    {articles.map((post, index) => (
+                        <li>
+                            <span class="series-chapter-number">{post.data.seriesOrder ?? index + 1}</span>
+                            <a href={`/articles/${post.slug}/`}>{post.data.title}</a>
+                        </li>
+                    ))}
+                </ol>
+            ) : (
+                <p>这个系列还没有发布文章。</p>
+            )}
+        </section>
+    </main>
+</Html>
