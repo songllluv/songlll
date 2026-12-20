@@ -584,7 +584,108 @@ document.addEventListener("visibilitychange",()=>{
 });
 // 3D frequency columns with InstancedMesh.
 let freqScene=null,freqPulse=true,freqTime=0,freqInitializing=false;
-async function initFrequency3D(){if(freqScene||freqInitializing)return;freqInitializing=true;const T=await loadThree();if(!T){freqInitializing=false;return;}freqScene=createScene("frequency3d",17);if(!freqScene){freqInitializing=false;return;}const{scene}=freqScene,freqBins=48,timeBins=18,total=freqBins*timeBins,geometry=new T.BoxGeometry(.14,1,.19),material=new T.MeshStandardMaterial({color:0x1a9eaa,roughness:.58,metalness:.03}),mesh=new T.InstancedMesh(geometry,material,total);scene.add(mesh);const dummy=new T.Object3D(),colors=[new T.Color("#6558df"),new T.Color("#1a9eaa"),new T.Color("#e78a5f")];for(let t=0;t<timeBins;t++)for(let k=0;k<freqBins;k++){const id=t*freqBins+k;dummy.position.set((k-freqBins/2)*.22,-2,(t-(timeBins-1)/2)*.26);dummy.scale.set(1,.04,1);dummy.updateMatrix();mesh.setMatrixAt(id,dummy.matrix);mesh.setColorAt(id,colors[k%3])}mesh.instanceMatrix.needsUpdate=true;const scanPlane=new T.Mesh(new T.PlaneGeometry(4.6,3.4),new T.MeshBasicMaterial({color:0xe78a5f,transparent:true,opacity:.11,side:T.DoubleSide,depthWrite:false}));scanPlane.rotation.y=Math.PI/2;scanPlane.position.y=-.2;scene.add(scanPlane);const axis=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(-5.5,-2.48,0),new T.Vector3(5.5,-2.48,0)]),new T.LineBasicMaterial({color:0xcbd2df}));scene.add(axis);freqScene.mesh=mesh;freqScene.scanPlane=scanPlane;freqScene.setUpdate((now)=>{freqTime=now*.001*Number($("freqMotion").value);const mode=$("freqPreset").value,scan=Math.floor(freqTime*3)%freqBins;scanPlane.position.x=(scan-freqBins/2)*.22;for(let t=0;t<timeBins;t++){const timeOffset=(t-(timeBins-1)/2)*.16;for(let k=0;k<freqBins;k++){let h=.035;if(mode==="double"){h+=Math.exp(-((k-8)**2)/5)*(1.9+.22*Math.sin(freqTime*1.4+t*.24))+Math.exp(-((k-23)**2)/9)*(1.45+.18*Math.cos(freqTime+t*.19))}else if(mode==="comb"){h+=k%4===0?2.25/(1+k*.025):.025}else if(mode==="noise"){h+=.2+Math.abs(Math.sin(k*12.31+t*2.37)*Math.cos(k*3.71-t*.91))*.95}else if(mode==="sweep"){const center=((freqTime*2.1-timeOffset*5)%freqBins+freqBins)%freqBins;h+=2.35*Math.exp(-((k-center)**2)/7)}else if(mode==="jump"){const step=(Math.floor(freqTime*1.6+t*.19)%4),center=5+step*12;h+=2.4*Math.exp(-((k-center)**2)/3.2)}if(freqPulse)h*=.96+.04*Math.sin(freqTime*3+k*.16+t*.21);const id=t*freqBins+k;dummy.position.set((k-freqBins/2)*.22,-2+h/2,(t-(timeBins-1)/2)*.26);dummy.scale.set(1,Math.max(.035,h),1);dummy.updateMatrix();mesh.setMatrixAt(id,dummy.matrix)}}mesh.instanceMatrix.needsUpdate=true});$("freq3dStatus").textContent="48 BINS × 18 TIME SLICES";freqInitializing=false}
+async function initFrequency3D(){
+  if(freqScene||freqInitializing)return;
+  freqInitializing=true;
+  const T=await loadThree();
+  if(!T){freqInitializing=false;return}
+  freqScene=createScene("frequency3d",17);
+  if(!freqScene){freqInitializing=false;return}
+  const{scene}=freqScene,freqBins=48,timeBins=18,total=freqBins*timeBins;
+  const geometry=new T.BoxGeometry(.14,1,.19);
+  const material=new T.MeshStandardMaterial({color:0x1a9eaa,roughness:.58,metalness:.03});
+  const mesh=new T.InstancedMesh(geometry,material,total);
+  scene.add(mesh);
+  const dummy=new T.Object3D(),colors=[new T.Color("#6558df"),new T.Color("#1a9eaa"),new T.Color("#e78a5f")];
+  for(let t=0;t<timeBins;t++)for(let k=0;k<freqBins;k++){
+    const id=t*freqBins+k;
+    dummy.position.set((k-freqBins/2)*.22,-2,(t-(timeBins-1)/2)*.26);
+    dummy.scale.set(1,.04,1);dummy.updateMatrix();mesh.setMatrixAt(id,dummy.matrix);mesh.setColorAt(id,colors[k%3]);
+  }
+  mesh.instanceMatrix.needsUpdate=true;
+
+  // Three explicit axes: X = frequency bin, Y = amplitude, Z = time slice.
+  // The bars start at y=-2, so all three axes share that baseline.
+  const axisOrigin=new T.Vector3(-5.55,-2,2.55);
+  const axisMat=(color)=>new T.LineBasicMaterial({color,transparent:true,opacity:.9});
+  const addLine=(points,color,width=1)=>{
+    const line=new T.Line(new T.BufferGeometry().setFromPoints(points),axisMat(color));
+    scene.add(line);return line;
+  };
+  const addArrow=(direction,origin,length,color)=>{
+    const arrow=new T.ArrowHelper(direction.clone().normalize(),origin,length,color,.22,.11);
+    scene.add(arrow);return arrow;
+  };
+  const makeText=(text,width,color="#657188",fontSize=30)=>{
+    const canvas=document.createElement("canvas");canvas.width=512;canvas.height=128;
+    const c=canvas.getContext("2d");c.clearRect(0,0,512,128);
+    c.font="600 "+fontSize+"px system-ui, 'Microsoft YaHei', sans-serif";
+    c.textAlign="center";c.textBaseline="middle";c.fillStyle=color;c.fillText(text,256,64);
+    const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
+    const sprite=new T.Sprite(new T.SpriteMaterial({map:texture,transparent:true,depthTest:false}));
+    sprite.scale.set(width,width*.25,1);scene.add(sprite);return sprite;
+  };
+  const x0=-5.55,x1=5.55,z0=-2.5,z1=2.55,y0=-2,y1=1.35;
+  const axisColor="#758198";
+  addArrow(new T.Vector3(1,0,0),new T.Vector3(x0,y0,z1),x1-x0,axisColor);
+  addArrow(new T.Vector3(0,1,0),new T.Vector3(x0,y0,z1),y1-y0,axisColor);
+  addArrow(new T.Vector3(0,0,1),new T.Vector3(x0,y0,z0),z1-z0,axisColor);
+
+  // Frequency ticks: indices 0, 12, 24, 36, 47.
+  for(const k of[0,12,24,36,47]){
+    const x=(k-freqBins/2)*.22;
+    addLine([new T.Vector3(x,y0,z1),new T.Vector3(x,y0+.12,z1)],axisColor);
+    const label=makeText(String(k),.42,"#7b8497",27);
+    label.position.set(x,y0-.18,z1+.04);
+  }
+  // Amplitude ticks: the vertical dimension is the bar height above its common baseline.
+  for(const a of[0,1,2,3]){
+    const y=y0+a;
+    addLine([new T.Vector3(x0,y,z1),new T.Vector3(x0+.13,y,z1)],axisColor);
+    const label=makeText(String(a),.38,"#7b8497",27);
+    label.position.set(x0-.22,y,z1+.02);
+  }
+  // Time ticks: the 18 slices run along the Z axis.
+  for(const t of[0,4,8,12,17]){
+    const z=(t-(timeBins-1)/2)*.26;
+    addLine([new T.Vector3(x0,y0,z),new T.Vector3(x0+.13,y0,z)],axisColor);
+    const label=makeText(String(t),.4,"#7b8497",27);
+    label.position.set(x0-.22,y0-.17,z);
+  }
+  const frequencyLabel=makeText("频率 k",1.15,"#536078",31);
+  frequencyLabel.position.set(5.45,-2.18,2.65);
+  const amplitudeLabel=makeText("幅度 A",1.15,"#536078",31);
+  amplitudeLabel.position.set(-5.82,1.55,2.58);
+  const timeLabel=makeText("时间 t",1.1,"#536078",31);
+  timeLabel.position.set(-5.72,-2.2,2.95);
+
+  const scanPlane=new T.Mesh(new T.PlaneGeometry(4.6,3.4),new T.MeshBasicMaterial({color:0xe78a5f,transparent:true,opacity:.11,side:T.DoubleSide,depthWrite:false}));
+  scanPlane.rotation.y=Math.PI/2;scanPlane.position.y=-.2;scene.add(scanPlane);
+  freqScene.mesh=mesh;freqScene.scanPlane=scanPlane;
+  freqScene.setUpdate((now)=>{
+    freqTime=now*.001*Number($("freqMotion").value);
+    const mode=$("freqPreset").value,scan=Math.floor(freqTime*3)%freqBins;
+    scanPlane.position.x=(scan-freqBins/2)*.22;
+    for(let t=0;t<timeBins;t++){
+      const timeOffset=(t-(timeBins-1)/2)*.16;
+      for(let k=0;k<freqBins;k++){
+        let h=.035;
+        if(mode==="double")h+=Math.exp(-((k-8)**2)/5)*(1.9+.22*Math.sin(freqTime*1.4+t*.24))+Math.exp(-((k-23)**2)/9)*(1.45+.18*Math.cos(freqTime+t*.19));
+        else if(mode==="comb")h+=k%4===0?2.25/(1+k*.025):.025;
+        else if(mode==="noise")h+=.2+Math.abs(Math.sin(k*12.31+t*2.37)*Math.cos(k*3.71-t*.91))*.95;
+        else if(mode==="sweep"){const center=((freqTime*2.1-timeOffset*5)%freqBins+freqBins)%freqBins;h+=2.35*Math.exp(-((k-center)**2)/7)}
+        else if(mode==="jump"){const step=(Math.floor(freqTime*1.6+t*.19)%4),center=5+step*12;h+=2.4*Math.exp(-((k-center)**2)/3.2)}
+        if(freqPulse)h*=.96+.04*Math.sin(freqTime*3+k*.16+t*.21);
+        const id=t*freqBins+k;
+        dummy.position.set((k-freqBins/2)*.22,-2+h/2,(t-(timeBins-1)/2)*.26);
+        dummy.scale.set(1,Math.max(.035,h),1);dummy.updateMatrix();mesh.setMatrixAt(id,dummy.matrix);
+      }
+    }
+    mesh.instanceMatrix.needsUpdate=true;
+  });
+  $("freq3dStatus").textContent="X: FREQUENCY · Y: AMPLITUDE · Z: TIME";
+  freqInitializing=false;
+}
 $("freqMotion").addEventListener("input",()=>$("freqMotionV").textContent=Number($("freqMotion").value).toFixed(1));$("freqPreset").addEventListener("change",()=>{if(freqScene)scenes.frequency3d?.start()});$("freqPulse").addEventListener("click",()=>{freqPulse=!freqPulse;$("freqPulse").textContent="脉冲效果："+(freqPulse?"开":"关")});
 
 // Fourier drawing / epicycles.
