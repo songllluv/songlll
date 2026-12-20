@@ -162,6 +162,21 @@ footer{display:flex;justify-content:space-between;gap:14px;padding:22px 0 38px;c
  .phasor-equation>div{display:flex;justify-content:space-between;gap:10px}
  .phasor-equation strong{text-align:right}
 }
+
+.phasor-spectrum-legend{display:flex;gap:13px;flex-wrap:wrap;margin:7px 0 2px;color:#8993a6;font-size:9px}
+.phasor-spectrum-legend span{display:inline-flex;align-items:center;gap:5px}
+.phasor-spectrum-legend i{display:inline-block;width:13px;height:3px;border-radius:2px}
+.phasor-spectrum-legend .final-key{background:#b8d9d8}
+.phasor-spectrum-legend .partial-key{background:#6558df}
+.phasor-response{height:205px;cursor:crosshair}
+.phasor-phase-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:7px;color:#465168}
+.phasor-phase-head strong{font-size:10px}
+.phasor-phase-head span{color:#a0a8b7;font:8px var(--mono)}
+.phasor-phase{height:112px;cursor:crosshair}
+.phasor-response-readout{margin-top:7px}
+.phasor-spectrum-summary{display:flex;gap:14px;flex-wrap:wrap;padding-top:7px;color:#929bad;font-size:9px}
+.phasor-spectrum-summary strong{margin-left:4px;color:#4e5b73;font:600 10px var(--mono)}
+@media(max-width:650px){.phasor-response{height:190px}.phasor-phase{height:112px}.phasor-response-readout{align-items:flex-start;flex-direction:column}.phasor-spectrum-summary{gap:8px 13px}}
 </style>
 </head>
 <body>
@@ -229,19 +244,19 @@ footer{display:flex;justify-content:space-between;gap:14px;padding:22px 0 38px;c
     <section class="phasor-panel">
       <div class="phasor-panel-head"><div><strong>03 · 向量首尾相接</strong><small>PARTIAL SUM · Sₘ</small></div><span class="phasor-chip">加法</span></div>
       <canvas class="phasor-canvas phasor-sum" id="winding2d"></canvas>
-      <div class="phasor-readout"><span id="windSumProgress">已连接 0 根向量</span><strong id="windPartialStat">Sₘ / N = 0.000 + 0.000i</strong></div>
+      <div class="phasor-readout"><span id="windSumProgress">已连接 0 根向量</span><strong id="windPartialStat">Sₘ = 0.000 + 0.000i</strong></div>
     </section>
 
     <section class="phasor-panel">
       <div class="phasor-panel-head"><div><strong>04 · 完整频率响应</strong><small>COMPLEX DFT COEFFICIENTS · X[k]</small></div><span class="phasor-chip">结果</span></div>
-      <canvas class="phasor-canvas phasor-response" id="windResponse"></canvas>
-      <div class="phasor-readout"><span id="windResponseLabel">当前检测 k = 5</span><strong id="windFinalStat">X[5] = 0.000 + 0.000i</strong></div>
+      <div class="phasor-spectrum-legend"><span><i class="final-key"></i>完整幅度谱 A[k]</span><span><i class="partial-key"></i>当前部分谱 |Sₘ[k]|</span></div><canvas class="phasor-canvas phasor-response" id="windResponse" aria-label="点击选择频率的幅度频谱，紫色曲线随采样进度变化"></canvas><div class="phasor-phase-head"><strong>相位谱 ∠X[k]</strong><span>PHASE / −180° … +180°</span></div><canvas class="phasor-canvas phasor-phase" id="windPhase" aria-label="各频率分量的相位角，点击可选择频率"></canvas>
+      <div class="phasor-readout phasor-response-readout"><span id="windResponseLabel">当前检测 k = 5</span><strong id="windFinalStat">X[5] = 0.000 + 0.000i</strong></div><div class="phasor-spectrum-summary"><span>幅度 A[k] <strong id="windFinalAmplitude">1.000</strong></span><span>相位 ∠X[k] <strong id="windFinalPhase">−90.0°</strong></span></div>
     </section>
   </div>
 
   <div class="phasor-metrics">
     <div class="phasor-metric"><span>当前样本贡献 vₙ</span><strong id="windContributionStat">0.000 + 0.000i</strong></div>
-    <div class="phasor-metric"><span>部分和长度 |Sₘ| / N</span><strong id="windPartialMagnitude">0.000</strong></div>
+    <div class="phasor-metric"><span>部分和长度 |Sₘ|</span><strong id="windPartialMagnitude">0.000</strong></div>
     <div class="phasor-metric"><span>完整响应幅度 |X[k]|</span><strong id="windFinalMagnitude">0.000</strong></div>
     <div class="phasor-metric"><span>已处理比例</span><strong id="windCompletion">0%</strong></div>
   </div>
@@ -327,19 +342,32 @@ function formatComplex(re,im,digits=3){
   return a.toFixed(digits)+(b<0?" − ":" + ")+Math.abs(b).toFixed(digits)+"i";
 }
 function buildWindingModel(){
-  const signal=windingSignal(windSignal),normalized=dftReal(signal),dft={re:Float64Array.from(normalized.re,v=>v*WIND_N),im:Float64Array.from(normalized.im,v=>v*WIND_N)},terms=new Array(WIND_N),sums=new Array(WIND_N+1);
-  let re=0,im=0,pathMax=0,maxSample=0;
+  const signal=windingSignal(windSignal),terms=new Array(WIND_N),sums=new Array(WIND_N+1);
+  const dft={re:new Float64Array(HALF+1),im:new Float64Array(HALF+1)};
+  const prefixRe=new Array(HALF+1),prefixIm=new Array(HALF+1),finalAmplitude=new Float64Array(HALF+1);
+  let responseScale=0,maxSample=0,re=0,im=0,pathMax=0;
   sums[0]={re:0,im:0};
-  for(let n=0;n<WIND_N;n++){
-    const theta=-TAU*windK*n/WIND_N,c=Math.cos(theta),s=Math.sin(theta);
-    const vr=signal[n]*c,vi=signal[n]*s;
-    terms[n]={re:vr,im:vi,theta};
-    re+=vr;im+=vi;
-    sums[n+1]={re,im};
-    pathMax=Math.max(pathMax,Math.hypot(re,im));
-    maxSample=Math.max(maxSample,Math.abs(signal[n]));
+  for(let n=0;n<WIND_N;n++)maxSample=Math.max(maxSample,Math.abs(signal[n]));
+  for(let k=0;k<=HALF;k++){
+    const pr=new Float64Array(WIND_N+1),pi=new Float64Array(WIND_N+1),factor=(k===0||k===HALF)?1/WIND_N:2/WIND_N;
+    let rr=0,ii=0;
+    for(let n=0;n<WIND_N;n++){
+      const angle=-TAU*k*n/WIND_N,v=signal[n];
+      rr+=v*Math.cos(angle);ii+=v*Math.sin(angle);
+      pr[n+1]=rr;pi[n+1]=ii;
+      responseScale=Math.max(responseScale,Math.hypot(rr,ii)*factor);
+    }
+    prefixRe[k]=pr;prefixIm[k]=pi;dft.re[k]=rr;dft.im[k]=ii;
+    finalAmplitude[k]=Math.hypot(rr,ii)*factor;
   }
-  windModel={signal,dft,terms,sums,pathMax,maxSample};
+  for(let n=0;n<WIND_N;n++){
+    const theta=-TAU*windK*n/WIND_N,c=Math.cos(theta),ss=Math.sin(theta);
+    const vr=signal[n]*c,vi=signal[n]*ss;
+    terms[n]={re:vr,im:vi,theta};
+    re+=vr;im+=vi;sums[n+1]={re,im};
+    pathMax=Math.max(pathMax,Math.hypot(re,im));
+  }
+  windModel={signal,dft,terms,sums,pathMax,maxSample,prefixRe,prefixIm,finalAmplitude,responseScale:Math.max(responseScale,.000001)};
 }
 function drawCanvasArrow(ctx,x1,y1,x2,y2,color,width=2,dash=[]){
   const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);
@@ -407,18 +435,39 @@ function drawWindingSum(){
   $("windContributionStat").textContent=m===WIND_N?"已完成":formatComplex(windModel.terms[m].re,windModel.terms[m].im);
 }
 function drawWindingResponse(){
-  const{ctx,w,h}=fit($("windResponse")),cx=w/2,cy=h*.47,pad=25,maxValue=Math.max(.0001,...Array.from({length:HALF+1},(_,k)=>Math.hypot(windModel.dft.re[k],windModel.dft.im[k])));
-  const scale=Math.min((w/2-pad)/maxValue,(h*.39)/maxValue),xAt=k=>cx+windModel.dft.re[k]*scale,yAt=k=>cy-windModel.dft.im[k]*scale;
-  ctx.clearRect(0,0,w,h);ctx.strokeStyle=C.grid;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(12,cy);ctx.lineTo(w-12,cy);ctx.moveTo(cx,9);ctx.lineTo(cx,h-28);ctx.stroke();
-  ctx.beginPath();for(let k=0;k<=HALF;k++){if(k===0)ctx.moveTo(xAt(k),yAt(k));else ctx.lineTo(xAt(k),yAt(k))}ctx.strokeStyle="#d9d5f3";ctx.lineWidth=1.4;ctx.stroke();
-  for(let k=0;k<=HALF;k++){const mag=Math.hypot(windModel.dft.re[k],windModel.dft.im[k]);ctx.beginPath();ctx.arc(xAt(k),yAt(k),k===windK?4:mag>maxValue*.06?2.5:1.25,0,TAU);ctx.fillStyle=k===windK?C.orange:mag>maxValue*.06?C.cyan:"#d6dbe5";ctx.fill()}
-  const sx=xAt(windK),sy=yAt(windK);drawCanvasArrow(ctx,cx,cy,sx,sy,C.orange,2.5);
-  ctx.strokeStyle="#f2b18f";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(sx,sy,9,0,TAU);ctx.stroke();
-  ctx.fillStyle="#929bad";ctx.font="9px system-ui";ctx.textAlign="left";ctx.fillText("Im",cx+5,13);ctx.textAlign="right";ctx.fillText("Re",w-12,cy-6);
-  ctx.textAlign="left";ctx.fillStyle="#6e648f";ctx.fillText("k = "+windK+" · |X[k]| = "+Math.hypot(windModel.dft.re[windK],windModel.dft.im[windK]).toFixed(3),12,h-8);
-  $("windResponseLabel").textContent="当前检测频率 k = "+windK;
-  $("windFinalStat").textContent="X["+windK+"] = "+formatComplex(windModel.dft.re[windK],windModel.dft.im[windK]);
-  $("windFinalMagnitude").textContent=Math.hypot(windModel.dft.re[windK],windModel.dft.im[windK]).toFixed(3);
+  const canvas=$("windResponse"),{ctx,w,h}=fit(canvas),l=31,r=9,t=13,b=24,pw=w-l-r,ph=h-t-b,m=windM,maxValue=windModel.responseScale*1.12;
+  const slot=pw/(HALF+1),barW=Math.max(1,Math.min(8,slot*.68)),xAt=k=>l+(k+.5)*slot,yAt=v=>t+ph-(v/maxValue)*ph;
+  ctx.clearRect(0,0,w,h);ctx.font="8px system-ui";
+  for(let j=0;j<=4;j++){const value=maxValue*j/4,y=t+ph-value/maxValue*ph;ctx.strokeStyle=C.grid;ctx.beginPath();ctx.moveTo(l,y);ctx.lineTo(w-r,y);ctx.stroke();ctx.fillStyle="#a0a8b7";ctx.textAlign="right";ctx.fillText(value.toFixed(2),l-5,y+3)}
+  ctx.strokeStyle="#dfe4ec";ctx.beginPath();ctx.moveTo(l,t);ctx.lineTo(l,h-b);ctx.lineTo(w-r,h-b);ctx.stroke();
+  // Full amplitude spectrum.
+  for(let k=0;k<=HALF;k++){const v=windModel.finalAmplitude[k],x=xAt(k),y=yAt(v);ctx.fillStyle=k===windK?"#9186e4":"#b8d9d8";ctx.globalAlpha=k===windK?1:.88;ctx.fillRect(x-barW/2,y,barW,Math.max(0,t+ph-y));ctx.globalAlpha=1}
+  // Partial spectrum: prefix S_m[k], with exactly the same one-sided amplitude normalization.
+  ctx.beginPath();
+  for(let k=0;k<=HALF;k++){const factor=(k===0||k===HALF)?1/WIND_N:2/WIND_N,v=Math.hypot(windModel.prefixRe[k][m],windModel.prefixIm[k][m])*factor,x=xAt(k),y=yAt(v);if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}
+  ctx.strokeStyle=C.purple;ctx.lineWidth=2;ctx.lineJoin="round";ctx.lineCap="round";ctx.stroke();
+  // The selected frequency is a movable vertical cursor, not a static illustration.
+  const sx=xAt(windK),fullY=yAt(windModel.finalAmplitude[windK]),factor=(windK===0||windK===HALF)?1/WIND_N:2/WIND_N,partialValue=Math.hypot(windModel.prefixRe[windK][m],windModel.prefixIm[windK][m])*factor,partialY=yAt(partialValue);
+  ctx.strokeStyle=C.orange;ctx.lineWidth=1.2;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(sx,t);ctx.lineTo(sx,h-b);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle=C.orange;ctx.beginPath();ctx.arc(sx,partialY,4,0,TAU);ctx.fill();
+  ctx.fillStyle="#929bad";ctx.textAlign="center";for(let k=0;k<=HALF;k+=16)ctx.fillText(String(k),xAt(k),h-7);
+  ctx.textAlign="right";ctx.fillText("k",w-r,h-7);
+  // Phase plot, with low-amplitude bins faded because phase is undefined at zero.
+  const phaseCanvas=$("windPhase"),p=fit(phaseCanvas),pc=p.ctx,pw2=p.w,ph2=p.h,pl=31,pr=9,pt=9,pb=20,plotW=pw2-pl-pr,plotH=ph2-pt-pb;
+  pc.clearRect(0,0,pw2,ph2);pc.font="8px system-ui";
+  const phaseY=deg=>pt+(180-deg)/360*plotH,phaseX=k=>pl+(k+.5)/(HALF+1)*plotW;
+  for(const deg of[-180,-90,0,90,180]){const yy=phaseY(deg);pc.strokeStyle=deg===0?"#dfe4ec":C.grid;pc.beginPath();pc.moveTo(pl,yy);pc.lineTo(pw2-pr,yy);pc.stroke();pc.fillStyle="#9aa3b3";pc.textAlign="right";pc.fillText(deg+"°",pl-5,yy+3)}
+  const phaseThreshold=Math.max(.000001,Math.max(...windModel.finalAmplitude)*.008);
+  for(let k=0;k<=HALF;k++){const amp=windModel.finalAmplitude[k];if(amp<phaseThreshold)continue;const phase=Math.atan2(windModel.dft.im[k],windModel.dft.re[k])*180/Math.PI,x=phaseX(k),y=phaseY(phase);pc.beginPath();pc.arc(x,y,k===windK?4:2.2,0,TAU);pc.fillStyle=k===windK?C.orange:"#91b8b8";pc.fill()}
+  const selectedAmp=windModel.finalAmplitude[windK],selectedPhase=Math.atan2(windModel.dft.im[windK],windModel.dft.re[windK])*180/Math.PI;
+  pc.strokeStyle=C.orange;pc.setLineDash([3,3]);pc.beginPath();pc.moveTo(phaseX(windK),pt);pc.lineTo(phaseX(windK),ph2-pb);pc.stroke();pc.setLineDash([]);
+  pc.fillStyle="#929bad";pc.textAlign="center";for(let k=0;k<=HALF;k+=16)pc.fillText(String(k),phaseX(k),ph2-5);
+  const re=windModel.dft.re[windK],im=windModel.dft.im[windK];
+  $("windResponseLabel").textContent="k = "+windK+" · 当前 m = "+m+" / "+WIND_N;
+  $("windFinalStat").textContent="X["+windK+"] = "+formatComplex(re,im);
+  $("windFinalMagnitude").textContent=Math.hypot(re,im).toFixed(3);
+  $("windFinalAmplitude").textContent=selectedAmp.toFixed(3);
+  $("windFinalPhase").textContent=(selectedAmp<phaseThreshold?"—":(selectedPhase.toFixed(1)+"°"));
 }
 function drawWinding(){
   if(!windModel)buildWindingModel();
@@ -428,8 +477,8 @@ function drawWinding(){
   $("windFreq").value=String(windK);$("windFreqV").textContent=windK;
   $("windState").textContent=(windPlaying?"播放中 · ":"已暂停 · ")+windM+" / "+WIND_N;
   const name=$("windInput").selectedOptions[0]?.textContent||"当前信号";
-  if(windM===WIND_N)$("windExplanation").textContent="已完成全部样本。此时 Sₙ 与完整 DFT 系数 X[k] 相同。改变 k，观察复平面中的结果如何变化；自动扫描会逐个检查所有频率。";
-  else $("windExplanation").textContent="正在分析："+name+"。青色虚线是下一根待加入的样本向量；紫色折线是已经首尾相接的向量链；橙色箭头是当前部分和。负样本会让贡献向量自动反向。";
+  if(windM===WIND_N)$("windExplanation").textContent="已完成全部样本。此时紫色部分频谱与浅青色完整幅度谱重合。改变 k，观察对应频率的幅度与相位；自动扫描会逐个检查所有频率。";
+  else $("windExplanation").textContent="正在分析："+name+"。右下幅度谱中的浅青柱表示完整结果，紫色曲线表示当前 m 个样本得到的部分频谱；播放到最后，紫色曲线会与完整频谱重合。";
 }
 function stopWindingPlayback(){
   windPlaying=false;windLastTime=0;windAccumulator=0;
@@ -464,6 +513,9 @@ function stopFrequencyScan(){
 $("windInput").addEventListener("change",()=>{
   stopWindingPlayback();stopFrequencyScan();windSignal=$("windInput").value;windM=0;buildWindingModel();drawWinding();
 });
+function selectWindFrequencyFromCanvas(canvas,event){const rect=canvas.getBoundingClientRect(),x=event.clientX-rect.left,l=31,r=9,pw=rect.width-l-r,k=Math.round((x-l)/pw*(HALF+1)-.5);windK=Math.max(0,Math.min(HALF,k));stopFrequencyScan();buildWindingModel();drawWinding()}
+$("windResponse").addEventListener("click",event=>selectWindFrequencyFromCanvas($("windResponse"),event));
+$("windPhase").addEventListener("click",event=>selectWindFrequencyFromCanvas($("windPhase"),event));
 $("windFreq").addEventListener("input",()=>{
   stopFrequencyScan();updateWindFrequency();
 });
