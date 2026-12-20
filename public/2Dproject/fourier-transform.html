@@ -441,7 +441,7 @@ function drawWindingResponse(){
   for(let j=0;j<=4;j++){const value=maxValue*j/4,y=t+ph-value/maxValue*ph;ctx.strokeStyle=C.grid;ctx.beginPath();ctx.moveTo(l,y);ctx.lineTo(w-r,y);ctx.stroke();ctx.fillStyle="#a0a8b7";ctx.textAlign="right";ctx.fillText(value.toFixed(2),l-5,y+3)}
   ctx.strokeStyle="#dfe4ec";ctx.beginPath();ctx.moveTo(l,t);ctx.lineTo(l,h-b);ctx.lineTo(w-r,h-b);ctx.stroke();
   // Full amplitude spectrum.
-  for(let k=0;k<=HALF;k++){const v=windModel.finalAmplitude[k],x=xAt(k),y=yAt(v);ctx.fillStyle=k===windK?"#9186e4":"#b8d9d8";ctx.globalAlpha=k===windK?1:.88;ctx.fillRect(x-barW/2,y,barW,Math.max(0,t+ph-y));ctx.globalAlpha=1}
+  for(let k=0;k<=HALF;k++){const v=windModel.finalAmplitude[k],x=xAt(k),y=yAt(v);ctx.fillStyle=k===windK?C.orange:"#b8d9d8";ctx.globalAlpha=k===windK?1:.88;ctx.fillRect(x-barW/2,y,barW,Math.max(0,t+ph-y));ctx.globalAlpha=1}
   // Partial spectrum: prefix S_m[k], with exactly the same one-sided amplitude normalization.
   ctx.beginPath();
   for(let k=0;k<=HALF;k++){const factor=(k===0||k===HALF)?1/WIND_N:2/WIND_N,v=Math.hypot(windModel.prefixRe[k][m],windModel.prefixIm[k][m])*factor,x=xAt(k),y=yAt(v);if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}
@@ -451,7 +451,7 @@ function drawWindingResponse(){
   ctx.strokeStyle=C.orange;ctx.lineWidth=1.2;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(sx,t);ctx.lineTo(sx,h-b);ctx.stroke();ctx.setLineDash([]);
   ctx.fillStyle=C.orange;ctx.beginPath();ctx.arc(sx,partialY,4,0,TAU);ctx.fill();
   ctx.fillStyle="#929bad";ctx.textAlign="center";for(let k=0;k<=HALF;k+=16)ctx.fillText(String(k),xAt(k),h-7);
-  ctx.textAlign="right";ctx.fillText("k",w-r,h-7);
+  ctx.fillStyle="#929bad";ctx.textAlign="center";for(let k=0;k<=HALF;k+=32)ctx.fillText(String(k),xAt(k),h-7);ctx.textAlign="right";ctx.fillText("k",w-r,h-7);
   // Phase plot, with low-amplitude bins faded because phase is undefined at zero.
   const phaseCanvas=$("windPhase"),p=fit(phaseCanvas),pc=p.ctx,pw2=p.w,ph2=p.h,pl=31,pr=9,pt=9,pb=20,plotW=pw2-pl-pr,plotH=ph2-pt-pb;
   pc.clearRect(0,0,pw2,ph2);pc.font="8px system-ui";
@@ -461,7 +461,7 @@ function drawWindingResponse(){
   for(let k=0;k<=HALF;k++){const amp=windModel.finalAmplitude[k];if(amp<phaseThreshold)continue;const phase=Math.atan2(windModel.dft.im[k],windModel.dft.re[k])*180/Math.PI,x=phaseX(k),y=phaseY(phase);pc.beginPath();pc.arc(x,y,k===windK?4:2.2,0,TAU);pc.fillStyle=k===windK?C.orange:"#91b8b8";pc.fill()}
   const selectedAmp=windModel.finalAmplitude[windK],selectedPhase=Math.atan2(windModel.dft.im[windK],windModel.dft.re[windK])*180/Math.PI;
   pc.strokeStyle=C.orange;pc.setLineDash([3,3]);pc.beginPath();pc.moveTo(phaseX(windK),pt);pc.lineTo(phaseX(windK),ph2-pb);pc.stroke();pc.setLineDash([]);
-  pc.fillStyle="#929bad";pc.textAlign="center";for(let k=0;k<=HALF;k+=16)pc.fillText(String(k),phaseX(k),ph2-5);
+  pc.fillStyle="#929bad";pc.textAlign="center";for(let k=0;k<=HALF;k+=32)pc.fillText(String(k),phaseX(k),ph2-5);pc.textAlign="right";pc.fillText("k",pw2-pr,ph2-5);
   const re=windModel.dft.re[windK],im=windModel.dft.im[windK];
   $("windResponseLabel").textContent="k = "+windK+" · 当前 m = "+m+" / "+WIND_N;
   $("windFinalStat").textContent="X["+windK+"] = "+formatComplex(re,im);
