@@ -420,19 +420,26 @@ function drawWindingUnit(){
 function drawWindingContribution(){
   const{ctx,w,h}=fit($("windContribution")),m=windM,n=Math.min(WIND_N-1,m),term=windModel.terms[n],sample=windModel.signal[n];
   const ux=Math.cos(term.theta),uy=Math.sin(term.theta),vx=term.re,vy=term.im;
-  const cx=w*.47,cy=h*.52,R=Math.min(w*.31,h*.37),unitScale=R,weightedScale=R/Math.max(1,Math.abs(sample));
-  ctx.clearRect(0,0,w,h);ctx.font="9px system-ui";
-  ctx.strokeStyle=C.grid;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(13,cy);ctx.lineTo(w-12,cy);ctx.moveTo(cx,10);ctx.lineTo(cx,h-27);ctx.stroke();
-  ctx.fillStyle="#98a1b1";ctx.textAlign="left";ctx.fillText("Im",cx+5,12);ctx.textAlign="right";ctx.fillText("Re",w-12,cy-7);
-  const drawVector=(x,y,color,width,dash=[])=>drawCanvasArrow(ctx,cx,cy,cx+x,cy-y,color,width,dash);
-  drawVector(ux*unitScale,uy*unitScale,C.cyan,2.1,[4,3]);
-  drawVector(vx*weightedScale,vy*weightedScale,C.orange,3);
-  const endX=cx+vx*weightedScale,endY=cy-vy*weightedScale;
-  ctx.strokeStyle="#e4a17e";ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(endX,cy);ctx.lineTo(endX,endY);ctx.lineTo(cx,endY);ctx.stroke();ctx.setLineDash([]);
-  ctx.fillStyle=C.cyan;ctx.fillText("uₙ（单位长度）",14,17);
-  ctx.fillStyle=C.orange;ctx.fillText("vₙ = x[n]uₙ",14,31);
-  ctx.fillStyle="#7f899b";ctx.textAlign="center";ctx.fillText("Re(vₙ) = "+vx.toFixed(3),cx, h-10);
-  ctx.textAlign="right";ctx.fillText("Im(vₙ) = "+vy.toFixed(3),w-12,Math.max(18,endY-7));
+  const cy=h*.55,R=Math.min(w*.115,h*.29),centers=[w*.25,w*.75];
+  ctx.clearRect(0,0,w,h);ctx.font="10px system-ui";ctx.lineWidth=1;
+  const drawPlane=(cx,title,color,dx,dy,zoomed=false)=>{
+    ctx.fillStyle=color;ctx.textAlign="center";ctx.font="600 10px system-ui";ctx.fillText(title,cx,13);
+    ctx.strokeStyle=C.grid;ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,R,0,TAU);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx-R-7,cy);ctx.lineTo(cx+R+7,cy);ctx.moveTo(cx,cy-R-7);ctx.lineTo(cx,cy+R+7);ctx.stroke();
+    ctx.fillStyle="#98a1b1";ctx.font="9px system-ui";ctx.textAlign="left";ctx.fillText("Im",cx+4,cy-R-5);ctx.textAlign="right";ctx.fillText("Re",cx+R+8,cy-5);
+    if(Math.hypot(dx,dy)>1e-8)drawCanvasArrow(ctx,cx,cy,cx+dx,cy-dy,color,2.8);
+    else{ctx.fillStyle=color;ctx.beginPath();ctx.arc(cx,cy,3,0,TAU);ctx.fill()}
+    ctx.fillStyle="#778195";ctx.font="9px system-ui";ctx.textAlign="center";
+    ctx.fillText(zoomed?"方向与左侧一致 · 示意放大":"长度固定为 1",cx,h-9);
+  };
+  drawPlane(centers[0],"① 旋转因子 uₙ",C.cyan,ux*R*.78,uy*R*.78,false);
+  // The contribution pane uses an explicitly labelled local magnification so tiny samples remain visible.
+  const magnitude=Math.hypot(vx,vy),zoom= magnitude>1e-9 ? Math.min(80,Math.max(1,.78*R/(magnitude*R))) : 1;
+  const displayLength=magnitude>1e-9?R*.78:0;
+  drawPlane(centers[1],"② 乘以 x[n] 后的 vₙ",C.orange,(magnitude>1e-9?Math.sign(sample)*ux*displayLength:0),(magnitude>1e-9?Math.sign(sample)*uy*displayLength:0),true);
+  ctx.fillStyle="#68748a";ctx.font="9px system-ui";ctx.textAlign="center";
+  ctx.fillText("× x[n] = "+sample.toFixed(3),w*.5,31);
+  ctx.fillStyle="#8a93a3";ctx.fillText(magnitude>1e-9?"右图方向正确；长度经局部放大 "+zoom.toFixed(1)+"×":"x[n] = 0，贡献向量为零",w*.5,h-23);
   $("windContributionInput").textContent="x["+n+"] = "+sample.toFixed(3);
   $("windContributionValue").textContent="vₙ = "+formatComplex(vx,vy);
   $("windContributionMath").textContent="vₙ = "+sample.toFixed(3)+" × ("+ux.toFixed(3)+" "+(uy<0?"− ":"+ ")+Math.abs(uy).toFixed(3)+"i) = "+formatComplex(vx,vy);
