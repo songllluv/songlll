@@ -421,21 +421,21 @@ function drawWindingContribution(){
   const{ctx,w,h}=fit($("windContribution")),m=windM,n=Math.min(WIND_N-1,m),term=windModel.terms[n],sample=windModel.signal[n];
   const ux=Math.cos(term.theta),uy=Math.sin(term.theta),vx=term.re,vy=term.im;
   const cy=h*.55,R=Math.min(w*.115,h*.29),centers=[w*.25,w*.75];
-  const maxAbs=Math.max(1,...windModel.signal.map(v=>Math.abs(v))),scale=R*.78/maxAbs;
   ctx.clearRect(0,0,w,h);ctx.font="10px system-ui";ctx.lineWidth=1;
-  const drawPlane=(cx,title,color,dx,dy,footer)=>{
+  const drawPlane=(cx,title,color,dx,dy,caption)=>{
     ctx.fillStyle=color;ctx.textAlign="center";ctx.font="600 10px system-ui";ctx.fillText(title,cx,13);
     ctx.strokeStyle=C.grid;ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,R,0,TAU);ctx.stroke();
     ctx.beginPath();ctx.moveTo(cx-R-7,cy);ctx.lineTo(cx+R+7,cy);ctx.moveTo(cx,cy-R-7);ctx.lineTo(cx,cy+R+7);ctx.stroke();
     ctx.fillStyle="#98a1b1";ctx.font="9px system-ui";ctx.textAlign="left";ctx.fillText("Im",cx+4,cy-R-5);ctx.textAlign="right";ctx.fillText("Re",cx+R+8,cy-5);
     if(Math.hypot(dx,dy)>1e-8)drawCanvasArrow(ctx,cx,cy,cx+dx,cy-dy,color,2.8);
     else{ctx.fillStyle=color;ctx.beginPath();ctx.arc(cx,cy,3,0,TAU);ctx.fill()}
-    ctx.fillStyle="#778195";ctx.font="9px system-ui";ctx.textAlign="center";ctx.fillText(footer,cx,h-9);
+    ctx.fillStyle="#778195";ctx.font="9px system-ui";ctx.textAlign="center";ctx.fillText(caption,cx,h-9);
   };
-  drawPlane(centers[0],"① 旋转因子 uₙ",C.cyan,ux*R*.78,uy*R*.78,"单位长度 = 1");
-  drawPlane(centers[1],"② 贡献向量 vₙ",C.orange,vx*scale,vy*scale,"长度 ∝ |x[n]|");
+  // Both panels use the same coordinate scale: the contribution's length is exactly |x[n]| times the unit phasor length.
+  drawPlane(centers[0],"① 旋转因子 uₙ",C.cyan,ux*R*.78,uy*R*.78,"|uₙ| = 1");
+  drawPlane(centers[1],"② 贡献向量 vₙ",C.orange,vx*R*.78,vy*R*.78,"|vₙ| = |x[n]| = "+Math.abs(sample).toFixed(3));
   ctx.fillStyle="#68748a";ctx.font="9px system-ui";ctx.textAlign="center";
-  ctx.fillText("uₙ × x[n] = vₙ",w*.5,31);
+  ctx.fillText("vₙ = x[n] × uₙ   （两图采用相同长度刻度）",w*.5,31);
   $("windContributionInput").textContent="x["+n+"] = "+sample.toFixed(3);
   $("windContributionValue").textContent="vₙ = "+formatComplex(vx,vy);
   $("windContributionMath").textContent="vₙ = "+sample.toFixed(3)+" × ("+ux.toFixed(3)+" "+(uy<0?"− ":"+ ")+Math.abs(uy).toFixed(3)+"i) = "+formatComplex(vx,vy);
