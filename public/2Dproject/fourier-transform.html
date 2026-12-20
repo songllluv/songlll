@@ -47,6 +47,55 @@ header{height:58px;position:sticky;top:0;z-index:20;display:flex;justify-content
 footer{display:flex;justify-content:space-between;gap:14px;padding:22px 0 38px;color:#a0a8b7;font:9px var(--mono)}
 @media(max-width:850px){.app{grid-template-columns:1fr}.sidebar{position:static;display:flex;gap:5px;overflow-x:auto;padding:8px}.side-label,.side-footer{display:none}.module-tab{width:auto;min-width:max-content;padding:7px 9px}.module-text small{display:none}.module-tab .module-icon{width:24px;height:24px}.intro{padding-top:35px}}
 @media(max-width:650px){.page{width:calc(100% - 22px)}header{padding:0 13px}.header-right{gap:9px;font-size:10px}.header-right .status{display:none}.intro{display:block;padding:31px 0 20px}.intro-meta{margin-top:12px;text-align:left}.intro-meta strong{display:inline;margin-right:6px}.module-head{padding:16px 14px 13px}.module-body{padding:13px}.module-tag{display:none}.stage.large{min-height:285px}.stage.large canvas,.stage.large .three-host{min-height:285px}.grid-two,.dual,.probe-grid{grid-template-columns:1fr}.probe-grid .probe-spiral{grid-column:auto}.probe-grid .probe-spiral .stage,.probe-grid .probe-spiral .three-host{height:245px;min-height:245px}.control-row{gap:9px;align-items:stretch}.control-row .control{flex:1 1 190px}.control-row .btn{flex:1 1 auto}.stats{gap:5px}.stat{padding:8px 7px}}
+
+@media(max-width:650px){
+  #tab-winding .module-body>.control-row:first-child{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:8px;
+    align-items:stretch;
+  }
+  #tab-winding .module-body>.control-row:first-child .control{
+    grid-column:1/-1;
+    width:100%;
+    min-width:0!important;
+    flex:none;
+  }
+  #tab-winding .module-body>.control-row:first-child .control .select{
+    width:100%;
+    min-width:0;
+  }
+  #tab-winding .module-body>.control-row:first-child .control input[type=range]{
+    min-width:0;
+  }
+  #tab-winding .module-body>.control-row:first-child .btn{
+    width:100%;
+    min-width:0;
+    padding:7px 4px;
+    font-size:9px;
+    white-space:normal;
+    line-height:1.35;
+  }
+  #tab-winding .module-body>.control-row:nth-child(2){
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:8px;
+  }
+  #tab-winding .module-body>.control-row:nth-child(2) .control{
+    width:100%;
+    min-width:0;
+    flex:none;
+  }
+  #tab-winding .module-body>.control-row:nth-child(2) .inline-note{
+    overflow-wrap:anywhere;
+  }
+  #tab-winding .subpanel,
+  #tab-winding .probe-grid,
+  #tab-winding .module-body{
+    min-width:0;
+    max-width:100%;
+  }
+}
 </style>
 </head>
 <body>
