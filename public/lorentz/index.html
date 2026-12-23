@@ -33,7 +33,7 @@ function relativeSpeed(o){const b=current().v,u=o.v,b2=speed(b)**2,g=gamma(b),do
 function draw(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);const w=r.width,h=r.height;ctx.fillStyle='#091221';ctx.fillRect(0,0,w,h);
 const ca=Math.cos(yaw),sa=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
 function project(p){const right=[ca,sa,0],up=[-sa*sp,ca*sp,cp];const sx=p[0]*right[0]+p[1]*right[1]+p[2]*right[2],sy=p[0]*up[0]+p[1]*up[1]+p[2]*up[2];const s=Math.min(w,h)*.105*zoom;return [w/2+sx*s,h*.53-sy*s]}
-const origin=project([0,0,0]),axes=[{v:[1,0,0],c:'#6caaff',n:'x'},{v:[0,1,0],c:'#55e0d0',n:'y'},{v:[0,0,1],c:'#ffb96d',n:'ct'}];
+const origin=project([0,0,0]),axes=[{v:[1,0,0],c:'#aab6c8',n:'x'},{v:[0,1,0],c:'#aab6c8',n:'y'},{v:[0,0,1],c:'#aab6c8',n:'ct'}];
 for(const a of axes){const p=project(a.v.map(x=>-4*x)),q=project(a.v.map(x=>4*x));ctx.strokeStyle=a.c;ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.stroke();ctx.fillStyle=a.c;ctx.font='bold 14px Segoe UI';ctx.fillText(a.n,q[0]+6,q[1]-6)}
 ctx.fillStyle='#eaf1ff';ctx.beginPath();ctx.arc(...origin,3,0,Math.PI*2);ctx.fill();ctx.font='12px Segoe UI';ctx.fillText(current().name+' 原点',origin[0]+8,origin[1]+17);
 observers.filter(o=>o.id!==viewer).forEach(o=>{ctx.strokeStyle=o.color;ctx.lineWidth=2.4;ctx.beginPath();for(let i=0;i<=120;i++){const t=-4+i/15,p=transformedLine(o,t),q=project([p[1],p[2],p[0]]);if(i===0)ctx.moveTo(...q);else ctx.lineTo(...q)}ctx.stroke();const p=transformedLine(o,2),q=project([p[1],p[2],p[0]]);ctx.fillStyle=o.color;ctx.beginPath();ctx.arc(...q,4,0,Math.PI*2);ctx.fill();ctx.fillText(o.name,q[0]+7,q[1]-7)});
