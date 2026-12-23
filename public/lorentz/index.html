@@ -28,8 +28,10 @@ const speed=v=>Math.hypot(v[0],v[1]),gamma=v=>1/Math.sqrt(1-speed(v)**2),fmt=n=>
 function boost(e,b){const b2=b[0]*b[0]+b[1]*b[1],g=1/Math.sqrt(1-b2),dot=b[0]*e[1]+b[1]*e[2];if(b2<1e-14)return e.slice();return [g*(e[0]-dot),e[1]+((g-1)*dot/b2)*b[0]-g*b[0]*e[0],e[2]+((g-1)*dot/b2)*b[1]-g*b[1]]}
 function byId(id){return observers.find(o=>o.id===id)}
 function current(){return byId(viewer)}
-function transformedLine(o,t){return boost([t,o.v[0]*t,o.v[1]*t],current().v)}
-function relativeSpeed(o){const b=current().v,u=o.v,b2=speed(b)**2,g=gamma(b),dot=b[0]*u[0]+b[1]*u[1],den=1-dot;const q=b2<1e-12?u:[u[0]+((g-1)*dot/b2)*b[0]-g*b[0],u[1]+((g-1)*dot/b2)*b[1]-g*b[1]];return Math.hypot(...q)/(g*den)}
+function relativeVelocity(o){const b=current().v,u=o.v,b2=speed(b)**2,g=gamma(b),dot=b[0]*u[0]+b[1]*u[1],den=1-dot;if(b2<1e-12)return u.slice();return [(u[0]+((g-1)*dot/b2)*b[0]-g*b[0])/(g*den),(u[1]+((g-1)*dot/b2)*b[1]-g*b[1])/(g*den)]}
+// t is ct' in the current observer's frame, not laboratory time.
+// Constructing the line directly in this frame makes the shared origin explicit.
+function transformedLine(o,t){const v=relativeVelocity(o);return [t,v[0]*t,v[1]*t]}
 function draw(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);const w=r.width,h=r.height;ctx.fillStyle='#091221';ctx.fillRect(0,0,w,h);
 const ca=Math.cos(yaw),sa=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
 function project(p){const right=[ca,sa,0],up=[-sa*sp,ca*sp,cp];const sx=p[0]*right[0]+p[1]*right[1]+p[2]*right[2],sy=p[0]*up[0]+p[1]*up[1]+p[2]*up[2];const s=Math.min(w,h)*.105*zoom;return [w/2+sx*s,h*.53-sy*s]}
