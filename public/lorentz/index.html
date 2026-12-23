@@ -39,7 +39,7 @@ const ca=Math.cos(yaw),sa=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
 function project(p){const right=[ca,sa,0],up=[-sa*sp,ca*sp,cp],sx=p[0]*right[0]+p[1]*right[1],sy=p[0]*up[0]+p[1]*up[1]+p[2]*cp,scale=Math.min(w,h)*.105*zoom;return [w/2+sx*scale,h*.53-sy*scale]}
 const origin=project([0,0,0]);
 observers.forEach(o=>{const basis=frameBasis(o),active=o.id===viewer;ctx.save();ctx.globalAlpha=active?1:.48;ctx.strokeStyle=o.color;ctx.fillStyle=o.color;ctx.lineWidth=active?3:1.8;
-basis.forEach((v,j)=>{const a=v.map(x=>-3.6*x),b=v.map(x=>3.6*x),p=project([a[1],a[2],a[0]]),q=project([b[1],b[2],b[0]]);ctx.setLineDash(j===2?[]:[7,5]);ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.stroke();ctx.setLineDash([]);ctx.font=(active?'bold ':'')+'12px Segoe UI';ctx.fillText(o.name+':['+'x','y','ct'][j]+']',q[0]+5,q[1]-5)});
+basis.forEach((v,j)=>{const a=v.map(x=>-3.6*x),b=v.map(x=>3.6*x),p=project([a[1],a[2],a[0]]),q=project([b[1],b[2],b[0]]);ctx.setLineDash(j===2?[]:[7,5]);ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.stroke();ctx.setLineDash([]);ctx.font=(active?'bold ':'')+'12px Segoe UI';ctx.fillText(o.name+':['+['x','y','ct'][j]+']',q[0]+5,q[1]-5)});
 const ctEnd=basis[2].map(x=>2*x),mark=project([ctEnd[1],ctEnd[2],ctEnd[0]]);ctx.beginPath();ctx.arc(...mark,active?4:3,0,Math.PI*2);ctx.fill();ctx.restore()});
 ctx.fillStyle='#eaf1ff';ctx.beginPath();ctx.arc(...origin,3.5,0,Math.PI*2);ctx.fill();ctx.font='12px Segoe UI';ctx.fillText('共同原点事件',origin[0]+8,origin[1]+16);
 ctx.fillStyle='#7f91ad';ctx.font='11px Segoe UI';ctx.fillText('实线：ct 轴 · 虚线：x、y 轴 · 拖动旋转 · 滚轮缩放',12,h-12);
