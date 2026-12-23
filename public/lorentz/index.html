@@ -50,7 +50,7 @@ $('presets').querySelectorAll('button').forEach(b=>b.addEventListener('click',()
 $('add').addEventListener('click',()=>{const n=observers.length;const name='观察者 '+String.fromCharCode(65+n);observers.push({id:nextId++,name,v:[0,0],color:colors[n%colors.length]});viewer=observers[observers.length-1].id;refresh()});
 ['evT','evX','evY'].forEach(id=>$(id).addEventListener('input',refresh));
 $('resetView').addEventListener('click',()=>preset('iso'));$('zoomIn').addEventListener('click',()=>{zoom=Math.min(2.2,zoom*1.15);drawAll()});$('zoomOut').addEventListener('click',()=>{zoom=Math.max(.45,zoom/1.15);drawAll()});$('playViews').addEventListener('click',()=>viewTimer===null?startViewAnimation():stopViewAnimation());
-canvas.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];drag=[e.clientX,e.clientY];yaw+=dx*.008;pitch=Math.max(-1.5,Math.min(1.5,pitch+dy*.008));document.querySelectorAll('[data-preset]').forEach(b=>b.classList.remove('active'));draw()});canvas.addEventListener('pointerup',()=>drag=null);canvas.addEventListener('pointercancel',()=>drag=null);canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.45,Math.min(2.2,zoom*(e.deltaY<0?1.08:.92)));draw()},{passive:false});
+
 if('ResizeObserver'in window)new ResizeObserver(drawAll).observe(viewsGrid);window.addEventListener('resize',drawAll);refresh();
 })();
 </script></body></html>
