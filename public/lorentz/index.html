@@ -1,144 +1,56 @@
 <!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1020">
-<title>洛伦兹变换 · 时空实验室</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d19"><title>时空观察实验室 · songlll</title>
 <style>
-:root{color-scheme:dark;--bg:#090e1b;--panel:#111a2d;--panel2:#0d1526;--line:#263550;--muted:#91a1ba;--text:#e8efff;--blue:#65a8ff;--cyan:#5de0d0;--orange:#ffb86b;--pink:#ff7f9f}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% -10%,#1b3155 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.6 Inter,"Segoe UI","Microsoft YaHei",sans-serif}
-.wrap{max-width:1240px;margin:auto;padding:34px 24px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px}.eyebrow{font-size:12px;letter-spacing:.16em;color:var(--cyan);text-transform:uppercase}.top a{color:var(--muted);text-decoration:none;font-size:13px}.top a:hover{color:white}
-h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.04em;line-height:1.12;margin:9px 0 12px}.lead{color:#aab8ce;max-width:760px;margin:0 0 28px}.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,.85fr);gap:18px;align-items:start}
-.panel{background:linear-gradient(155deg,rgba(20,31,52,.96),rgba(12,19,34,.96));border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 18px 55px #0003}.panel-head{padding:17px 20px;border-bottom:1px solid #263550;display:flex;justify-content:space-between;align-items:center;gap:12px}.panel-head h2{font-size:15px;margin:0;font-weight:650}.sub{font-size:12px;color:var(--muted)}
-.graph-wrap{padding:12px;background:#0a1221}.graph{width:100%;display:block;aspect-ratio:1.2/1;touch-action:pan-y}.legend{display:flex;flex-wrap:wrap;gap:14px;padding:12px 18px 16px;color:var(--muted);font-size:12px}.key{display:inline-flex;align-items:center;gap:7px}.swatch{width:17px;height:3px;border-radius:4px;display:inline-block}
-.side{display:grid;gap:16px}.controls{padding:18px 20px}.control{margin-bottom:19px}.control:last-child{margin:0}.control-top{display:flex;justify-content:space-between;gap:10px;margin-bottom:9px}.control label{font-weight:600}.value{font-variant-numeric:tabular-nums;color:var(--cyan);font-weight:700}input[type=range]{width:100%;accent-color:#70aaff;cursor:pointer}input[type=number]{width:100%;background:#0a1221;border:1px solid #30425f;color:var(--text);padding:10px 12px;border-radius:9px;font:inherit;outline:none}input:focus{border-color:var(--blue)}
-.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px}.metric{background:#0c1526;border:1px solid #253651;border-radius:12px;padding:13px}.metric small{display:block;color:var(--muted);font-size:11px;margin-bottom:4px}.metric strong{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}.metric span{font-size:11px;color:var(--muted);display:block;margin-top:2px}
-.event{padding:17px 20px}.event-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.event h3{font-size:13px;margin:0 0 12px}.formula{font-family:Cambria,"Times New Roman",serif;font-size:19px;color:#dce9ff}.event-result{background:#0b1527;border:1px solid #253651;border-radius:11px;padding:12px;margin-top:12px}.event-result p{margin:4px 0;color:#b7c8e1;font-variant-numeric:tabular-nums}
-.explain{padding:18px 20px}.explain h2{font-size:15px;margin:0 0 10px}.explain p{color:#aab8ce;margin:7px 0;font-size:13px}.equation{font-family:Cambria,"Times New Roman",serif;font-size:18px;color:#e4edff;padding:8px 0}.note{border-left:2px solid var(--cyan);padding:8px 12px;margin-top:12px;background:#10252b;color:#b9d8d5;font-size:12px}
-footer{color:#63738e;font-size:12px;margin-top:22px;text-align:center}
-@media(max-width:850px){.layout{grid-template-columns:1fr}.graph{aspect-ratio:1.05/1}.side{grid-template-columns:1fr 1fr}.side .panel:last-child{grid-column:1/-1}}
-@media(max-width:560px){.wrap{padding:22px 13px 40px}.side{grid-template-columns:1fr}.side .panel:last-child{grid-column:auto}.panel-head{padding:14px 15px}.controls,.event,.explain{padding:16px}.graph-wrap{padding:5px}.legend{gap:9px}.top{margin-bottom:18px}}
-</style>
-</head>
-<body>
-<main class="wrap">
-<header class="top"><div class="eyebrow">PHYSICS · SPECIAL RELATIVITY</div><a href="/">songlll ↗</a></header>
-<h1>洛伦兹变换</h1>
-<p class="lead">如果两个观察者以相对速度运动，他们对同一个事件的时间和空间坐标会如何描述？调整速度，观察时空坐标系如何倾斜，以及时间、长度如何随之变化。</p>
-<div class="layout">
-<section class="panel">
- <div class="panel-head"><h2>时空图 · Minkowski diagram</h2><span class="sub">横轴 x · 纵轴 ct</span></div>
- <div class="graph-wrap"><canvas id="spacetime" class="graph" aria-label="Minkowski时空图"></canvas></div>
- <div class="legend">
-  <span class="key"><i class="swatch" style="background:#dce7f8"></i>光线 ct = ±x</span>
-  <span class="key"><i class="swatch" style="background:#65a8ff"></i>运动系 x′ 轴</span>
-  <span class="key"><i class="swatch" style="background:#5de0d0"></i>运动系 ct′ 轴</span>
- </div>
-</section>
-<aside class="side">
- <section class="panel">
-  <div class="panel-head"><h2>参考系设置</h2><span class="sub">S → S′</span></div>
-  <div class="controls">
-   <div class="control"><div class="control-top"><label for="beta">相对速度 β = v/c</label><output class="value" id="betaOut">0.60</output></div><input id="beta" type="range" min="-0.95" max="0.95" step="0.01" value="0.60"><div class="sub">负值表示沿 −x 方向运动</div></div>
-  </div>
-  <div class="metrics">
-   <div class="metric"><small>洛伦兹因子 γ</small><strong id="gamma">1.250</strong><span>γ = 1 / √(1 − β²)</span></div>
-   <div class="metric"><small>速度 v</small><strong id="velocity">0.60 c</strong><span>光速 c 作为单位</span></div>
-   <div class="metric"><small>时间膨胀</small><strong id="timeFactor">1.250×</strong><span>Δt = γ Δτ</span></div>
-   <div class="metric"><small>长度收缩</small><strong id="lengthFactor">0.800×</strong><span>L = L₀ / γ</span></div>
-  </div>
- </section>
- <section class="panel">
-  <div class="panel-head"><h2>事件坐标变换</h2><span class="sub">输入 S 系坐标</span></div>
-  <div class="event">
-   <div class="event-grid">
-    <div><h3>x（光秒）</h3><input id="xInput" type="number" value="3" step="0.1"></div>
-    <div><h3>ct（光秒）</h3><input id="ctInput" type="number" value="4" step="0.1"></div>
-   </div>
-   <div class="event-result">
-    <div class="sub">变换后 · S′ 系</div>
-    <p class="formula">x′ = γ(x − βct)</p><p id="xp">x′ = 0.250</p>
-    <p class="formula">ct′ = γ(ct − βx)</p><p id="ctp">ct′ = 3.250</p>
-   </div>
-  </div>
- </section>
- <section class="panel">
-  <div class="explain">
-   <h2>正在发生什么？</h2>
-   <p>蓝色 x′ 轴是运动参考系的空间轴（ct′ = 0）；青色 ct′ 轴是它的时间轴（x′ = 0），同时也是原点处静止于 S′ 系的观察者的世界线。速度越大，两条轴越靠近光锥。</p>
-   <div class="equation">ct′ = γ(ct − βx)</div>
-   <div class="equation">x′ = γ(x − βct)</div>
-   <div class="note">所有惯性观察者测得的真空光速相同。因此光锥边界 ct = ±x 在两个参考系中保持不变。</div>
-  </div>
- </section>
-</aside>
+:root{color-scheme:dark;--bg:#080d19;--panel:#111a2b;--panel2:#0b1424;--line:#263651;--muted:#91a2bc;--text:#e9f0ff;--blue:#6caaff;--cyan:#55e0d0;--orange:#ffb96d;--pink:#ff7f9f;--purple:#b89aff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% -10%,#1b3155 0,transparent 40%),var(--bg);color:var(--text);font:14px/1.55 Inter,"Segoe UI","Microsoft YaHei",sans-serif}.wrap{max-width:1440px;margin:auto;padding:28px 22px 55px}.top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;letter-spacing:.12em}.top a{color:var(--muted);text-decoration:none}h1{font-size:clamp(30px,4vw,46px);letter-spacing:-.04em;margin:13px 0 7px}.lead{max-width:850px;color:#aab9d0;margin:0 0 22px}.toolbar,.panel{background:linear-gradient(150deg,#152139ed,#0d1628f2);border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 45px #0003}.toolbar{padding:16px 18px;margin-bottom:16px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}.field{display:flex;gap:8px;align-items:center}.field label,.small{color:var(--muted);font-size:12px}.field select,.field input,.num{background:#091323;color:var(--text);border:1px solid #334765;border-radius:8px;padding:8px 10px;font:inherit}.field select{min-width:95px}.layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(330px,.8fr);gap:16px;align-items:start}.left,.right{display:grid;gap:16px}.panel-head{padding:14px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}.panel-head h2{font-size:14px;margin:0}.panel-head span{font-size:11px;color:var(--muted)}.canvas-wrap{padding:10px;background:#091221;border-radius:0 0 16px 16px}.view{display:block;width:100%;height:440px;touch-action:none}.view.plane{height:300px}.hint{padding:0 16px 13px;color:var(--muted);font-size:11px}.legend{display:flex;gap:14px;flex-wrap:wrap;padding:10px 16px;color:var(--muted);font-size:11px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.observer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:13px}.observer{padding:12px;background:#0b1424;border:1px solid #263954;border-radius:11px}.observer h3{font-size:13px;margin:0 0 9px}.observer h3 b{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}.vector{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.vector label{font-size:10px;color:var(--muted)}.vector input{width:100%;margin-top:3px;background:#081221;border:1px solid #30425e;color:var(--text);border-radius:6px;padding:6px 5px;font:12px inherit}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:13px}.metric{padding:10px;background:#0a1424;border:1px solid #263954;border-radius:10px}.metric small{display:block;color:var(--muted);font-size:10px}.metric strong{font-size:19px;font-variant-numeric:tabular-nums}.metric span{display:block;color:var(--muted);font-size:10px}.controls{padding:14px 16px;display:grid;gap:13px}.control-top{display:flex;justify-content:space-between;gap:8px;margin-bottom:5px}.control-top label{font-weight:600;font-size:12px}input[type=range]{width:100%;accent-color:var(--blue)}.plane-buttons{display:flex;flex-wrap:wrap;gap:7px;padding:13px 16px}.plane-buttons button{border:1px solid #344866;background:#0a1424;color:#cbd8ed;border-radius:8px;padding:7px 11px;cursor:pointer}.plane-buttons button.active{background:#1b3b60;border-color:#6caaff;color:white}.event{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:13px 16px}.event label{font-size:11px;color:var(--muted)}.event input{width:100%;margin-top:4px;background:#091323;border:1px solid #334765;color:var(--text);border-radius:7px;padding:8px}.result{padding:0 16px 15px;color:#b9cbe4;font-variant-numeric:tabular-nums}.result strong{color:var(--cyan)}.formula{font-family:Cambria,serif;color:#dce9ff;font-size:16px;padding:0 16px 12px}.explain{padding:14px 17px;color:#adbed6;font-size:12px}.explain p{margin:5px 0}.warning{border-left:2px solid var(--orange);padding:8px 11px;background:#2a2118;color:#e6c9a8;margin-top:9px}footer{text-align:center;color:#667791;font-size:11px;margin-top:18px}
+@media(max-width:950px){.layout{grid-template-columns:1fr}.view{height:390px}.right{grid-template-columns:1fr 1fr}.right .wide{grid-column:1/-1}}@media(max-width:620px){.wrap{padding:18px 11px 38px}.right{grid-template-columns:1fr}.right .wide{grid-column:auto}.observer-grid{grid-template-columns:1fr}.view{height:330px}.view.plane{height:260px}.event{grid-template-columns:repeat(2,1fr)}.toolbar{gap:10px}.metrics{grid-template-columns:repeat(3,1fr)}}
+</style></head><body><main class="wrap">
+<header class="top"><span>PHYSICS · SPECIAL RELATIVITY / 3+1D</span><a href="/">songlll ↗</a></header>
+<h1>时空观察实验室</h1><p class="lead">让 A、B、C 三位观察者进入同一个相对论实验室。切换观察者，改变三维速度，旋转空间坐标系，再切换 x–t、y–t、z–t 等截面，观察同一组事件在不同参考系中的坐标。</p>
+<div class="toolbar">
+<div class="field"><label for="viewer">当前观察者</label><select id="viewer"><option value="A">A</option><option value="B">B</option><option value="C">C</option></select></div>
+<div class="field"><label for="target">观察对象</label><select id="target"><option value="B">B</option><option value="C">C</option><option value="A">A</option></select></div>
+<div class="field"><label for="plane">时空截面</label><select id="plane"><option value="xt">x – ct</option><option value="yt">y – ct</option><option value="zt">z – ct</option><option value="xy">x – y</option><option value="xz">x – z</option><option value="yz">y – z</option></select></div>
+<div class="small" id="frameInfo">从 A 的参考系观察 B</div>
 </div>
-<footer>本页面采用 c = 1 的自然单位制。图中坐标轴为示意比例，计算使用完整洛伦兹变换。</footer>
-</main>
+<div class="layout">
+<div class="left">
+<section class="panel"><div class="panel-head"><h2>三维空间 · 可旋转坐标系</h2><span>拖动旋转 · 滚轮缩放</span></div><div class="canvas-wrap"><canvas id="space" class="view" aria-label="可旋转三维空间坐标图"></canvas></div><div class="legend"><span><i class="dot" style="background:#6caaff"></i>x 轴</span><span><i class="dot" style="background:#55e0d0"></i>y 轴</span><span><i class="dot" style="background:#ffb96d"></i>z 轴</span><span><i class="dot" style="background:#ff7f9f"></i>观察对象世界线</span></div><div class="hint">三维视图展示所选观察者坐标系中的空间轴，以及目标观察者世界线在空间中的投影。颜色表示坐标轴方向。</div></section>
+<section class="panel"><div class="panel-head"><h2>时空截面 · Minkowski diagram</h2><span id="planeLabel">x – ct</span></div><div class="canvas-wrap"><canvas id="slice" class="view plane" aria-label="二维时空截面"></canvas></div><div class="hint">此处显示所选坐标平面的二维投影；时间轴采用 ct，单位 c = 1。光锥仅在包含时间轴的截面中绘制。</div></section>
+</div>
+<aside class="right">
+<section class="panel"><div class="panel-head"><h2>观察者速度</h2><span>相对实验室 S · c = 1</span></div><div class="observer-grid" id="observers"></div><div class="formula">β⃗ = (vₓ/c, vᵧ/c, v_z/c)　　|β⃗| &lt; 1</div></section>
+<section class="panel"><div class="panel-head"><h2>当前参考系参数</h2><span id="gammaLabel">A 系</span></div><div class="metrics"><div class="metric"><small>速度模 |β|</small><strong id="speed">0.000</strong><span>相对实验室</span></div><div class="metric"><small>洛伦兹因子 γ</small><strong id="gamma">1.000</strong><span>1 / √(1−β²)</span></div><div class="metric"><small>目标相对速度</small><strong id="relative">0.000</strong><span>在当前观察系中</span></div></div><div class="explain" id="relText">A 观察 B：显示 B 的世界线经过洛伦兹变换后的坐标。</div></section>
+<section class="panel wide"><div class="panel-head"><h2>旋转视角</h2><span>也可直接拖动左侧三维图</span></div><div class="controls"><div><div class="control-top"><label for="azimuth">水平旋转</label><output id="azOut">−35°</output></div><input id="azimuth" type="range" min="-180" max="180" value="-35"></div><div><div class="control-top"><label for="elevation">俯仰角</label><output id="elOut">25°</output></div><input id="elevation" type="range" min="-80" max="80" value="25"></div><div><div class="control-top"><label for="zoom">缩放</label><output id="zoomOut">1.00×</output></div><input id="zoom" type="range" min="50" max="180" value="100"></div></div></section>
+<section class="panel wide"><div class="panel-head"><h2>事件坐标 · 实验室 S 系输入</h2><span>同一事件在不同观察者中的坐标</span></div><div class="event"><label>ct<input id="evT" type="number" value="4" step=".1"></label><label>x<input id="evX" type="number" value="3" step=".1"></label><label>y<input id="evY" type="number" value="1" step=".1"></label><label>z<input id="evZ" type="number" value="0" step=".1"></label></div><div class="result" id="eventResult"></div><div class="formula">ct′ = γ(ct − β⃗ · r⃗)<br>r⃗′ = r⃗ + [(γ−1)(β⃗ · r⃗)/β²]β⃗ − γβ⃗ ct</div></section>
+<section class="panel wide"><div class="explain"><b style="color:#e6efff">如何读图</b><p>三维空间图可旋转，但四维时空不能被无损地压进三维屏幕。因此这里将三维空间投影与可切换的二维时空截面分开显示。</p><p class="warning">A、B、C 的速度均相对公共实验室系定义。观察者之间的坐标变换通过“实验室 → 当前观察者”完成，不是简单地把两个速度向量相减。非共线 boost 的空间轴方向变化也会自然体现在变换中。</p></div></section>
+</aside></div><footer>采用 c = 1 自然单位制 · 三维速度满足 |v⃗| &lt; c · 交互演示模型</footer></main>
 <script>
-(() => {
- const canvas=document.getElementById('spacetime'),ctx=canvas.getContext('2d');
- const $=id=>document.getElementById(id);
- const betaInput=$('beta'),xInput=$('xInput'),ctInput=$('ctInput');
- let beta=.6,gamma=1.25;
- function resize(){
-  const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);
-  canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);
-  ctx.setTransform(dpr,0,0,dpr,0,0);draw();
- }
- function draw(){
-  const w=canvas.clientWidth,h=canvas.clientHeight,cx=w*.5,cy=h*.51,scale=Math.min(w/9.2,h/8.2);
-  const X=x=>cx+x*scale,Y=t=>cy-t*scale;
-  ctx.clearRect(0,0,w,h);ctx.fillStyle='#0a1221';ctx.fillRect(0,0,w,h);
-  ctx.lineWidth=1;ctx.strokeStyle='#1b2a42';
-  for(let i=-8;i<=8;i++){ctx.beginPath();ctx.moveTo(X(i),0);ctx.lineTo(X(i),h);ctx.stroke()}
-  for(let i=-8;i<=8;i++){ctx.beginPath();ctx.moveTo(0,Y(i));ctx.lineTo(w,Y(i));ctx.stroke()}
-  // Light cone
-  ctx.save();ctx.strokeStyle='#dce7f8';ctx.globalAlpha=.65;ctx.lineWidth=1.7;ctx.setLineDash([6,5]);
-  ctx.beginPath();ctx.moveTo(X(-20),Y(-20));ctx.lineTo(X(20),Y(20));ctx.moveTo(X(-20),Y(20));ctx.lineTo(X(20),Y(-20));ctx.stroke();ctx.restore();
-  // Original axes
-  ctx.strokeStyle='#8393ac';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(0,cy);ctx.lineTo(w,cy);ctx.moveTo(cx,h);ctx.lineTo(cx,0);ctx.stroke();
-  // Moving frame axes: ct'=0 -> ct=beta*x ; x'=0 -> x=beta*ct
-  function line(m,vertical,color,label){
-   ctx.save();ctx.strokeStyle=color;ctx.lineWidth=2.4;ctx.beginPath();
-   if(vertical){ctx.moveTo(X(m*(-20)),Y(-20));ctx.lineTo(X(m*20),Y(20))}
-   else{ctx.moveTo(X(-20),Y(-20/m));ctx.lineTo(X(20),Y(20/m))}
-   ctx.stroke();ctx.restore();
-  }
-  // Robust axis endpoints
-  ctx.strokeStyle='#65a8ff';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(X(-3.8),Y(beta*-3.8));ctx.lineTo(X(3.8),Y(beta*3.8));ctx.stroke();
-  ctx.strokeStyle='#5de0d0';ctx.beginPath();ctx.moveTo(X(beta*-3.8),Y(-3.8));ctx.lineTo(X(beta*3.8),Y(3.8));ctx.stroke();
-  // Axis labels
-  ctx.font='12px Segoe UI, sans-serif';ctx.fillStyle='#9eacc2';ctx.fillText('x',w-17,cy-9);ctx.fillText('ct',cx+9,14);
-  ctx.fillStyle='#65a8ff';ctx.fillText("x′",X(3.3)+5,Y(beta*3.3)-9);
-  ctx.fillStyle='#5de0d0';ctx.fillText("ct′",X(beta*3.3)+7,Y(3.3)-4);
-  ctx.fillStyle='#dce7f8';ctx.fillText('光锥',X(2.45)+7,Y(2.45)-5);
-  // Event point and its transformed coordinate
-  const x=Number(xInput.value)||0,t=Number(ctInput.value)||0;
-  if(Math.abs(x)<8&&Math.abs(t)<8){
-   ctx.save();ctx.strokeStyle='#ff7f9f';ctx.fillStyle='#ff7f9f';ctx.lineWidth=1.5;
-   ctx.beginPath();ctx.arc(X(x),Y(t),5,0,Math.PI*2);ctx.fill();
-   ctx.setLineDash([3,4]);ctx.globalAlpha=.6;ctx.beginPath();ctx.moveTo(X(x),Y(t));ctx.lineTo(X(x),cy);ctx.moveTo(X(x),Y(t));ctx.lineTo(cx,Y(t));ctx.stroke();ctx.restore();
-   ctx.fillStyle='#ff9db5';ctx.font='12px Segoe UI,sans-serif';ctx.fillText('事件 P',X(x)+9,Y(t)-9);
-  }
-  ctx.fillStyle='#71839e';ctx.font='10px Segoe UI,sans-serif';
-  for(let i=-4;i<=4;i++){if(i===0)continue;ctx.fillText(i,X(i)-3,cy+15);ctx.fillText(i,cx+7,Y(i)+3)}
- }
- function update(){
-  beta=Number(betaInput.value);gamma=1/Math.sqrt(1-beta*beta);
-  $('betaOut').textContent=beta.toFixed(2);$('gamma').textContent=gamma.toFixed(3);
-  $('velocity').textContent=(beta<0?'−':'')+Math.abs(beta).toFixed(2)+' c';
-  $('timeFactor').textContent=gamma.toFixed(3)+'×';$('lengthFactor').textContent=(1/gamma).toFixed(3)+'×';
-  const x=Number(xInput.value)||0,t=Number(ctInput.value)||0;
-  $('xp').textContent='x′ = '+(gamma*(x-beta*t)).toFixed(3);
-  $('ctp').textContent='ct′ = '+(gamma*(t-beta*x)).toFixed(3);
-  draw();
- }
- betaInput.addEventListener('input',update);xInput.addEventListener('input',update);ctInput.addEventListener('input',update);
- if('ResizeObserver'in window)new ResizeObserver(resize).observe(canvas);else window.addEventListener('resize',resize);
- resize();update();
+(()=> {
+const $=id=>document.getElementById(id), colors={A:'#6caaff',B:'#ff7f9f',C:'#b89aff'}, names=['A','B','C'];
+const state={A:[0,0,0],B:[.55,.25,0],C:[-.2,0,.45]}, canvases={space:$('space'),slice:$('slice')};
+let az=-35*Math.PI/180,el=25*Math.PI/180,zoom=1,drag=null;
+const norm=v=>Math.hypot(...v), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function gamma(v){const b=norm(v);return 1/Math.sqrt(1-b*b)}
+function boost(event,b){const b2=b.reduce((s,x)=>s+x*x,0),g=1/Math.sqrt(1-b2),dot=b[0]*event[1]+b[1]*event[2]+b[2]*event[3];if(b2<1e-14)return event.slice();const r=event.slice(1).map((x,i)=>x+((g-1)*dot/b2)*b[i]-g*b[i]*event[0]);return [g*(event[0]-dot),...r]}
+function worldline(who,t){const v=state[who];return [t,v[0]*t,v[1]*t,v[2]*t]}
+function transformed(who,t){return boost(worldline(who,t),state[$('viewer').value])}
+function relativeVelocity(from,to){const b=state[from],g=gamma(b),u=state[to],dot=b.reduce((s,x,i)=>s+x*u[i],0),den=1-dot;return u.map((x,i)=>(x+(g-1)*(dot/(norm(b)**2||1))*b[i]-g*b[i])/ (g*(1-dot)))}
+function valid(){for(const n of names){const v=state[n];if(norm(v)>=.98){const k=0;v[k]=Math.sign(v[k]||1)*Math.sqrt(.98*.98-v[1]*v[1]-v[2]*v[2])*.999}}}
+function makeObservers(){const host=$('observers');host.innerHTML='';for(const n of names){const card=document.createElement('div');card.className='observer';card.innerHTML='<h3><b style="background:'+colors[n]+'"></b>观察者 '+n+'</h3><div class="vector">'+['x','y','z'].map((axis,i)=>'<label>'+axis+'<input type="number" step=".05" min="-.95" max=".95" data-who="'+n+'" data-axis="'+i+'" value="'+state[n][i]+'"></label>').join('')+'</div>';host.append(card)}host.querySelectorAll('input').forEach(inp=>inp.addEventListener('change',()=>{const n=inp.dataset.who,i=+inp.dataset.axis;state[n][i]=clamp(Number(inp.value)||0,-.95,.95);if(norm(state[n])>=.98){state[n][i]=Math.sign(state[n][i]||1)*Math.sqrt(Math.max(0,.98*.98-(state[n].reduce((s,x,j)=>s+(j===i?0:x*x),0))))*.999;inp.value=state[n][i].toFixed(3)}refresh()}))}
+function setupCanvas(c){const r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return x}
+function project3(p,w,h){const ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el);const X=ca*p[0]-sa*p[1],Y=sa*p[0]+ca*p[1],Z=p[2];return [w/2+(X*.82-Z*.48)*w*.095*zoom,h*.53-(Y*.82+Z*.58)*h*.095*zoom]}
+function drawSpace(){const c=canvases.space,ctx=setupCanvas(c),w=c.clientWidth,h=c.clientHeight;ctx.fillStyle='#091221';ctx.fillRect(0,0,w,h);const origin=project3([0,0,0],w,h);const axes=[[[1,0,0],'#6caaff','x'],[[0,1,0],'#55e0d0','y'],[[0,0,1],'#ffb96d','z']];for(const [v,col,label] of axes){const a=project3(v.map(x=>-4*x),w,h),b=project3(v.map(x=>4*x),w,h);ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke();ctx.fillStyle=col;ctx.font='bold 14px Segoe UI';ctx.fillText(label,b[0]+5,b[1]-5)}
+ctx.fillStyle='#dce7f8';ctx.beginPath();ctx.arc(...origin,3,0,Math.PI*2);ctx.fill();ctx.fillText($('viewer').value+' 原点',origin[0]+8,origin[1]+16);
+const target=$('target').value;ctx.strokeStyle=colors[target];ctx.lineWidth=2.5;ctx.beginPath();for(let i=0;i<=100;i++){const t=-4+i*.08,p=transformed(target,t).slice(1),q=project3(p,w,h);if(i===0)ctx.moveTo(...q);else ctx.lineTo(...q)}ctx.stroke();const ev=[Number($('evT').value)||0,Number($('evX').value)||0,Number($('evY').value)||0,Number($('evZ').value)||0],pe=boost(ev,state[$('viewer').value]).slice(1),ep=project3(pe,w,h);ctx.fillStyle=colors[target];ctx.beginPath();ctx.arc(...project3(transformed(target,2).slice(1),w,h),4,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffdfeb';ctx.beginPath();ctx.arc(...ep,5,0,Math.PI*2);ctx.fill();ctx.fillText('事件 P',ep[0]+8,ep[1]-8);ctx.fillStyle='#7f91ad';ctx.font='11px Segoe UI';ctx.fillText('拖动以旋转三维坐标系',12,h-12)}
+function drawSlice(){const c=canvases.slice,ctx=setupCanvas(c),w=c.clientWidth,h=c.clientHeight;ctx.fillStyle='#091221';ctx.fillRect(0,0,w,h);const plane=$('plane').value,axes={xt:[1,0],yt:[2,0],zt:[3,0],xy:[1,2],xz:[1,3],yz:[2,3]}[plane],labels={xt:['x','ct'],yt:['y','ct'],zt:['z','ct'],xy:['x','y'],xz:['x','z'],yz:['y','z']}[plane];$('planeLabel').textContent=labels.join(' – ');const cx=w/2,cy=h/2,s=Math.min(w/9,h/7)*.92*zoom*.7;const X=v=>cx+v*s,Y=v=>cy-v*s;ctx.strokeStyle='#1b2b43';ctx.lineWidth=1;for(let i=-6;i<=6;i++){ctx.beginPath();ctx.moveTo(X(i),0);ctx.lineTo(X(i),h);ctx.stroke();ctx.beginPath();ctx.moveTo(0,Y(i));ctx.lineTo(w,Y(i));ctx.stroke()}ctx.strokeStyle='#8192ad';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(0,cy);ctx.lineTo(w,cy);ctx.moveTo(cx,0);ctx.lineTo(cx,h);ctx.stroke();
+if(plane[1]==='t'){ctx.strokeStyle='#dce7f8';ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(X(-8),Y(-8));ctx.lineTo(X(8),Y(8));ctx.moveTo(X(-8),Y(8));ctx.lineTo(X(8),Y(-8));ctx.stroke();ctx.setLineDash([])}
+const target=$('target').value;ctx.strokeStyle=colors[target];ctx.lineWidth=2.5;ctx.beginPath();for(let i=0;i<=100;i++){const e=transformed(target,-4+i*.08),p=[e[axes[0]],e[axes[1]]],q=[X(p[0]),Y(p[1])];if(i===0)ctx.moveTo(...q);else ctx.lineTo(...q)}ctx.stroke();const event=[Number($('evT').value)||0,Number($('evX').value)||0,Number($('evY').value)||0,Number($('evZ').value)||0],ep=boost(event,state[$('viewer').value]),px=X(ep[axes[0]]),py=Y(ep[axes[1]]);ctx.fillStyle='#ffdfeb';ctx.beginPath();ctx.arc(px,py,5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ff9fb9';ctx.fillText('P',px+8,py-8);ctx.fillStyle='#9aabc3';ctx.font='12px Segoe UI';ctx.fillText(labels[0],w-18,cy-8);ctx.fillText(labels[1],cx+8,14);ctx.fillStyle=colors[target];ctx.fillText(target+' 世界线',12,h-12)}
+function refresh(){valid();const from=$('viewer').value,to=$('target').value,b=state[from],sp=norm(b),g=gamma(b),rv=relativeVelocity(from,to),rs=norm(rv);$('frameInfo').textContent='从 '+from+' 的参考系观察 '+to;$('gammaLabel').textContent=from+' 系';$('speed').textContent=sp.toFixed(3);$('gamma').textContent=g.toFixed(3);$('relative').textContent=rs.toFixed(3);$('relText').textContent=from+' 观察 '+to+'：目标世界线由公共实验室系的事件经过 '+from+' 系的完整洛伦兹变换得到。目标在当前系中的速度大小约为 '+rs.toFixed(3)+' c。';const ev=[Number($('evT').value)||0,Number($('evX').value)||0,Number($('evY').value)||0,Number($('evZ').value)||0],out=boost(ev,b);$('eventResult').innerHTML='<strong>'+from+' 系坐标：</strong> ct′='+out[0].toFixed(3)+'，x′='+out[1].toFixed(3)+'，y′='+out[2].toFixed(3)+'，z′='+out[3].toFixed(3);drawSpace();drawSlice()}
+$('viewer').addEventListener('change',()=>{if($('viewer').value===$('target').value)$('target').value=names.find(n=>n!==$('viewer').value);refresh()});$('target').addEventListener('change',refresh);$('plane').addEventListener('change',drawSlice);
+['evT','evX','evY','evZ'].forEach(id=>$(id).addEventListener('input',refresh));
+[['azimuth','azimuth'],['elevation','elevation'],['zoom','zoom']].forEach(([id,key])=>$(id).addEventListener('input',e=>{const v=+e.target.value;if(key==='azimuth')az=v*Math.PI/180;if(key==='elevation')el=v*Math.PI/180;if(key==='zoom')zoom=v/100;$('azOut').textContent=Math.round(az*180/Math.PI)+'°';$('elOut').textContent=Math.round(el*180/Math.PI)+'°';$('zoomOut').textContent=zoom.toFixed(2)+'×';drawSpace();drawSlice()}));
+const c=canvases.space;c.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)});c.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];drag=[e.clientX,e.clientY];az+=dx*.008;el=clamp(el+dy*.008,-1.4,1.4);$('azimuth').value=Math.round(az*180/Math.PI);$('elevation').value=Math.round(el*180/Math.PI);$('azOut').textContent=Math.round(az*180/Math.PI)+'°';$('elOut').textContent=Math.round(el*180/Math.PI)+'°';drawSpace()});c.addEventListener('pointerup',()=>drag=null);c.addEventListener('pointercancel',()=>drag=null);c.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom*(e.deltaY<0?1.08:.92),.5,1.8);$('zoom').value=Math.round(zoom*100);$('zoomOut').textContent=zoom.toFixed(2)+'×';drawSpace();drawSlice()},{passive:false});
+makeObservers();if('ResizeObserver'in window)new ResizeObserver(()=>{drawSpace();drawSlice()}).observe(canvases.space);window.addEventListener('resize',()=>{drawSpace();drawSlice()});refresh();
 })();
-</script>
-</body>
-</html>
+</script></body></html>
