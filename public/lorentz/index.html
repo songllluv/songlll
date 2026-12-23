@@ -34,7 +34,6 @@ footer{color:#63738e;font-size:12px;margin-top:22px;text-align:center}
   <span class="key"><i class="swatch" style="background:#dce7f8"></i>光线 ct = ±x</span>
   <span class="key"><i class="swatch" style="background:#65a8ff"></i>运动系 x′ 轴</span>
   <span class="key"><i class="swatch" style="background:#5de0d0"></i>运动系 ct′ 轴</span>
-  <span class="key"><i class="swatch" style="background:#ffb86b"></i>运动物体世界线</span>
  </div>
 </section>
 <aside class="side">
@@ -67,7 +66,7 @@ footer{color:#63738e;font-size:12px;margin-top:22px;text-align:center}
  <section class="panel">
   <div class="explain">
    <h2>正在发生什么？</h2>
-   <p>蓝色 x′ 轴是运动参考系的空间轴（ct′ = 0）；青色 ct′ 轴是它的时间轴（x′ = 0）。速度越大，两条轴越靠近光锥。</p>
+   <p>蓝色 x′ 轴是运动参考系的空间轴（ct′ = 0）；青色 ct′ 轴是它的时间轴（x′ = 0），同时也是原点处静止于 S′ 系的观察者的世界线。速度越大，两条轴越靠近光锥。</p>
    <div class="equation">ct′ = γ(ct − βx)</div>
    <div class="equation">x′ = γ(x − βct)</div>
    <div class="note">所有惯性观察者测得的真空光速相同。因此光锥边界 ct = ±x 在两个参考系中保持不变。</div>
@@ -110,8 +109,6 @@ footer{color:#63738e;font-size:12px;margin-top:22px;text-align:center}
   // Robust axis endpoints
   ctx.strokeStyle='#65a8ff';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(X(-3.8),Y(beta*-3.8));ctx.lineTo(X(3.8),Y(beta*3.8));ctx.stroke();
   ctx.strokeStyle='#5de0d0';ctx.beginPath();ctx.moveTo(X(beta*-3.8),Y(-3.8));ctx.lineTo(X(beta*3.8),Y(3.8));ctx.stroke();
-  // Moving object's worldline
-  ctx.save();ctx.strokeStyle='#ffb86b';ctx.lineWidth=2;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(X(beta*-3.8),Y(-3.8));ctx.lineTo(X(beta*3.8),Y(3.8));ctx.stroke();ctx.restore();
   // Axis labels
   ctx.font='12px Segoe UI, sans-serif';ctx.fillStyle='#9eacc2';ctx.fillText('x',w-17,cy-9);ctx.fillText('ct',cx+9,14);
   ctx.fillStyle='#65a8ff';ctx.fillText("x′",X(3.3)+5,Y(beta*3.3)-9);
