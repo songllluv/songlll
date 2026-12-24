@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f8fb">
+<title>傅里叶变换实验室 · Songlll</title>
+<style>
+:root{color-scheme:light;--bg:#f6f7fa;--paper:#fff;--ink:#202536;--muted:#7b8497;--line:#e5e8ef;--purple:#6558df;--cyan:#1a9eaa;--orange:#e78a5f;--green:#3b9a7c;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;line-height:1.55}
+button,input,select{font:inherit}button{cursor:pointer}
+header{height:58px;position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:0 max(24px,calc((100vw - 1240px)/2));border-bottom:1px solid rgba(224,228,237,.9);background:rgba(249,250,252,.9);backdrop-filter:blur(16px)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-size:13px;font-weight:760;letter-spacing:.02em}.brand-icon{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:#252b3c;color:#fff;font:19px Georgia}.brand small{color:#9aa2b2;font:9px var(--mono);letter-spacing:.13em}
+.header-right{display:flex;align-items:center;gap:17px;color:#929bad;font-size:11px}.header-right a{color:inherit;text-decoration:none}.header-right a:hover{color:var(--purple)}.status{display:flex;align-items:center;gap:6px}.status i{width:6px;height:6px;border-radius:50%;background:#46a585}
+.page{width:min(1240px,calc(100% - 40px));margin:0 auto}.intro{padding:43px 0 27px;display:flex;align-items:end;justify-content:space-between;gap:30px}.kicker{font:750 10px var(--mono);letter-spacing:.16em;color:var(--purple)}h1{margin:10px 0 7px;font-size:clamp(30px,4.3vw,48px);letter-spacing:-.06em;line-height:1.1}.intro p{margin:0;max-width:650px;color:var(--muted);font-size:13px;line-height:1.8}.intro-meta{flex:none;color:#a0a8b7;text-align:right;font:10px/1.9 var(--mono)}.intro-meta strong{display:block;color:#525d74;font-size:17px;font-weight:600}
+.app{display:grid;grid-template-columns:218px minmax(0,1fr);gap:16px;align-items:start}
+.sidebar{position:sticky;top:75px;padding:12px;border:1px solid var(--line);border-radius:15px;background:#fff;box-shadow:0 7px 28px rgba(29,39,67,.025)}
+.side-label{padding:6px 9px 10px;color:#a0a8b7;font:9px var(--mono);letter-spacing:.13em}
+.module-tab{width:100%;display:flex;align-items:center;gap:11px;padding:10px 9px;margin:2px 0;border:1px solid transparent;border-radius:9px;background:transparent;color:#677187;text-align:left;transition:.15s}
+.module-tab:hover{background:#fafaff;color:var(--purple)}.module-tab.active{border-color:#e4e0ff;background:#f5f3ff;color:#564bc1}
+.module-icon{width:27px;height:27px;display:grid;place-items:center;border-radius:8px;background:#f0f2f7;color:#6c758a;font:15px Georgia;flex:none}.module-tab.active .module-icon{background:#e8e4ff;color:var(--purple)}
+.module-text{min-width:0}.module-text strong{display:block;font-size:11px;font-weight:720}.module-text small{display:block;margin-top:2px;color:#a0a8b7;font-size:9px}
+.side-footer{margin:12px 7px 3px;padding-top:12px;border-top:1px solid #f0f2f6;color:#a0a8b7;font-size:9px;line-height:1.7}
+.main{min-width:0}.module{display:none;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 10px 35px rgba(29,39,67,.035);overflow:hidden}.module.active{display:block}
+.module-head{display:flex;align-items:start;justify-content:space-between;gap:15px;padding:20px 22px 16px;border-bottom:1px solid var(--line)}
+.module-heading{display:flex;align-items:start;gap:11px}.number{display:grid;place-items:center;width:31px;height:31px;border-radius:9px;background:#f0efff;color:var(--purple);font:10px var(--mono);flex:none}.module-head h2{margin:0;font-size:16px;letter-spacing:-.03em}.module-head p{margin:4px 0 0;color:#929bad;font-size:10px;line-height:1.7}
+.module-tag{padding:5px 8px;border:1px solid #edf0f5;border-radius:6px;color:#9aa2b2;font:9px var(--mono);white-space:nowrap}
+.module-body{padding:18px 21px 21px}
+.stage{position:relative;min-height:270px;overscroll-behavior:contain;border:1px solid #e9edf3;border-radius:11px;background:linear-gradient(180deg,#fcfdff,#fafbfe);overflow:hidden}
+.stage canvas{display:block;width:100%;height:100%;min-height:270px}
+.stage.large{min-height:365px}.stage.large canvas{min-height:365px}
+.stage.medium{min-height:310px}.stage.medium canvas{min-height:310px}
+.stage-label{position:absolute;top:11px;left:13px;z-index:2;pointer-events:none;color:#a2aaba;font:9px var(--mono);letter-spacing:.08em}
+.stage-label.right{left:auto;right:13px}
+.three-host{width:100%;height:100%;min-height:270px;touch-action:none;overscroll-behavior:contain}.large .three-host{min-height:365px}.medium .three-host{min-height:310px}
+.control-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px;padding:13px 14px;border:1px solid #edf0f5;border-radius:10px;background:#fdfdff}
+.control{display:flex;align-items:center;gap:9px;min-width:0;flex:1 1 175px}.control label{color:#7d879a;font-size:10px;white-space:nowrap;flex:none}.control input[type=range]{width:100%;min-width:45px;accent-color:var(--purple)}.control output{width:34px;flex:none;color:#555f75;text-align:right;font:10px var(--mono)}.control select{width:100%;min-width:0}.control-row>*{min-width:0}.control-row .inline-note{flex:1 1 180px;min-width:0}.module,.module-body,.main,.app{min-width:0;max-width:100%}.subhead span{min-width:0;white-space:normal;text-align:right;overflow-wrap:anywhere}
+.btn{border:1px solid #dedaff;border-radius:7px;background:#f5f3ff;color:#5d51cb;padding:7px 11px;font-size:10px;font-weight:700;white-space:nowrap}.btn:hover{background:#ece9ff}.btn.secondary{border-color:var(--line);background:#fff;color:#697389}.btn.secondary:hover{background:#f7f8fb}
+.select{height:31px;padding:0 9px;border:1px solid var(--line);border-radius:7px;background:#fff;color:#566076;font-size:10px}
+.info-strip{display:flex;align-items:start;gap:9px;margin-top:12px;padding:10px 12px;border-radius:8px;background:#f4f7fb;color:#8490a3;font-size:10px;line-height:1.7}.info-strip b{color:#606b80;font-weight:700}
+.grid-two{display:grid;grid-template-columns:1.1fr .9fr;gap:13px}.subpanel{min-width:0;border:1px solid #edf0f5;border-radius:10px;background:#fcfdff;padding:12px}.subhead{display:flex;justify-content:space-between;align-items:center;gap:9px;margin-bottom:8px}.subhead strong{font-size:10px}.subhead span{color:#a0a8b7;font:9px var(--mono)}.plot{width:100%;height:210px;display:block}.plot.short{height:170px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:11px}.stat{padding:9px 10px;border:1px solid #edf0f5;border-radius:8px;background:#fff}.stat span{display:block;color:#a0a8b7;font-size:9px}.stat strong{display:block;margin-top:2px;color:#475268;font:600 13px var(--mono)}
+.segment{display:flex;gap:5px;flex-wrap:wrap}.segment button{border:1px solid var(--line);border-radius:6px;background:white;color:#7b8497;padding:6px 9px;font-size:10px}.segment button.active{border-color:#d7d2ff;background:#f4f2ff;color:#5d51cb}
+.legend{display:flex;gap:13px;flex-wrap:wrap;color:#9aa2b2;font-size:9px}.legend span{display:inline-flex;align-items:center;gap:5px}.legend i{width:13px;border-top:2px solid}
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:13px}.probe-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:13px}.probe-grid .probe-spiral{grid-column:auto}.probe-grid .plot{height:205px}.probe-grid .probe-spiral .stage{height:260px}.probe-grid .probe-spiral .three-host{height:260px;min-height:260px}
+.shape-buttons{display:flex;gap:6px;flex-wrap:wrap}.shape-buttons button{border:1px solid var(--line);border-radius:7px;background:#fff;color:#687389;padding:6px 10px;font-size:10px}.shape-buttons button.active{border-color:#d7d2ff;background:#f4f2ff;color:#5d51cb}
+.inline-note{color:#9aa2b2;font-size:9px;line-height:1.6}
+.audio-buttons{display:flex;gap:7px;flex-wrap:wrap}
+footer{display:flex;justify-content:space-between;gap:14px;padding:22px 0 38px;color:#a0a8b7;font:9px var(--mono)}
+@media(max-width:850px){.app{grid-template-columns:1fr}.sidebar{position:static;display:flex;gap:5px;overflow-x:auto;padding:8px}.side-label,.side-footer{display:none}.module-tab{width:auto;min-width:max-content;padding:7px 9px}.module-text small{display:none}.module-tab .module-icon{width:24px;height:24px}.intro{padding-top:35px}}
+@media(max-width:650px){.page{width:calc(100% - 22px)}header{padding:0 13px}.header-right{gap:9px;font-size:10px}.header-right .status{display:none}.intro{display:block;padding:31px 0 20px}.intro-meta{margin-top:12px;text-align:left}.intro-meta strong{display:inline;margin-right:6px}.module-head{padding:16px 14px 13px}.module-body{padding:13px}.module-tag{display:none}.stage.large{min-height:285px}.stage.large canvas,.stage.large .three-host{min-height:285px}.grid-two,.dual,.probe-grid{grid-template-columns:1fr}.probe-grid .probe-spiral{grid-column:auto}.probe-grid .probe-spiral .stage,.probe-grid .probe-spiral .three-host{height:245px;min-height:245px}.control-row{gap:9px;align-items:stretch}.control-row .control{flex:1 1 190px}.control-row .btn{flex:1 1 auto}.stats{gap:5px}.stat{padding:8px 7px}}
+
+@media(max-width:650px){
+  #tab-winding .module-body>.control-row:first-child{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:8px;
+    align-items:stretch;
+  }
+  #tab-winding .module-body>.control-row:first-child .control{
+    grid-column:1/-1;
+    width:100%;
+    min-width:0!important;
+    flex:none;
+  }
+  #tab-winding .module-body>.control-row:first-child .control .select{
+    width:100%;
+    min-width:0;
+  }
+  #tab-winding .module-body>.control-row:first-child .control input[type=range]{
+    min-width:0;
+  }
+  #tab-winding .module-body>.control-row:first-child .btn{
+    width:100%;
+    min-width:0;
+    padding:7px 4px;
+    font-size:9px;
+    white-space:normal;
+    line-height:1.35;
+  }
+  #tab-winding .module-body>.control-row:nth-child(2){
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:8px;
+  }
+  #tab-winding .module-body>.control-row:nth-child(2) .control{
+    width:100%;
+    min-width:0;
+    flex:none;
+  }
+  #tab-winding .module-body>.control-row:nth-child(2) .inline-note{
+    overflow-wrap:anywhere;
+  }
+  #tab-winding .subpanel,
+  #tab-winding .probe-grid,
+  #tab-winding .module-body{
+    min-width:0;
+    max-width:100%;
+  }
+}
+
+.wind-source{margin-top:0}
+.wind-source .plot{height:145px}
+.source-meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px;color:#9aa2b2;font-size:9px}
+.source-meta strong{margin-left:4px;color:#536078;font:600 10px var(--mono)}
+@media(max-width:650px){
+ .wind-source .plot{height:135px}
+ .source-meta{gap:8px 14px}
+}
+
+/* Module 03 — frequency matching experiment */
+.phasor-control-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:11px;margin-bottom:10px}
+.phasor-field{min-width:0;padding:11px 13px;border:1px solid #edf0f5;border-radius:9px;background:#fcfdff}
+.phasor-field>label,.phasor-label-line label{display:block;margin-bottom:7px;color:#747f93;font-size:10px;font-weight:650}
+.phasor-field select{width:100%;min-width:0}
+.phasor-label-line{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.phasor-label-line label{margin:0}
+.phasor-label-line output{color:#5c53c8;font:600 11px var(--mono)}
+.phasor-field input[type=range],.phasor-progress input[type=range]{width:100%;min-width:0;accent-color:var(--purple)}
+.phasor-range-hint{display:flex;justify-content:space-between;gap:8px;margin-top:4px;color:#a0a8b7;font-size:9px}
+.phasor-transport{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px 11px;border:1px solid #edf0f5;border-radius:9px;background:#fff}
+.phasor-transport .btn{min-width:0}
+.phasor-state{margin-left:auto;color:#929bad;font-size:10px;white-space:nowrap}
+.phasor-progress{margin:10px 0 13px;padding:11px 13px;border:1px solid #edf0f5;border-radius:9px;background:#fcfdff}
+.phasor-progress>input{display:block;margin:9px 0 0}
+.phasor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.phasor-panel{min-width:0;overflow:hidden;padding:12px;border:1px solid #e9edf3;border-radius:11px;background:linear-gradient(180deg,#fff,#fcfdff)}
+.phasor-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:31px}
+.phasor-panel-head strong{display:block;color:#333c50;font-size:11px;font-weight:740}
+.phasor-panel-head small{display:block;margin-top:2px;color:#a0a8b7;font:8px var(--mono);letter-spacing:.045em}
+.phasor-chip{flex:none;padding:4px 7px;border:1px solid #edf0f5;border-radius:5px;color:#9099aa;font-size:9px}
+.phasor-canvas{display:block;width:100%;height:220px;min-width:0}
+.phasor-source{height:195px}
+.phasor-unit{height:195px}
+.phasor-sum{height:270px}
+.phasor-contribution{height:220px}
+.phasor-contribution-math{margin-top:7px;padding:7px 8px;border-radius:6px;background:#f5f7fb;color:#58647b;font:10px/1.6 var(--mono);overflow-wrap:anywhere}
+.phasor-response{height:270px}
+.phasor-readout{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:25px;padding-top:5px;border-top:1px solid #f0f2f6;color:#929bad;font-size:9px}
+.phasor-readout strong{color:#566176;font:600 10px var(--mono);text-align:right}
+.phasor-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.phasor-metric{min-width:0;padding:10px;border:1px solid #edf0f5;border-radius:8px;background:#fff}
+.phasor-metric span{display:block;color:#9aa2b2;font-size:9px}
+.phasor-metric strong{display:block;margin-top:4px;overflow-wrap:anywhere;color:#4c5870;font:600 11px var(--mono)}
+.phasor-explain{margin-top:12px;padding:13px 14px;border-radius:9px;background:#f5f7fb}
+.phasor-equation{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.phasor-equation>div{min-width:0}
+.phasor-equation span{display:block;color:#929bad;font-size:9px}
+.phasor-equation strong{display:block;margin-top:3px;color:#46536b;font-size:12px;font-weight:650;overflow-wrap:anywhere}
+.phasor-equation sup,.phasor-equation sub{font-size:.72em}
+.phasor-explain p{margin:10px 0 0;padding-top:9px;border-top:1px solid #e8ecf3;color:#788398;font-size:10px;line-height:1.75}
+@media(max-width:850px){.phasor-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){
+ #tab-winding .module-body{padding:12px}
+ .phasor-control-grid{grid-template-columns:minmax(0,1fr)}
+ .phasor-transport{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .phasor-transport .btn{width:100%;white-space:normal;min-height:34px;padding:7px 5px}
+ .phasor-state{grid-column:1/-1;margin:0;text-align:center}
+ .phasor-grid{grid-template-columns:minmax(0,1fr)}
+ .phasor-canvas{height:205px}
+ .phasor-source,.phasor-unit{height:190px}
+ .phasor-sum,.phasor-response{height:245px}.phasor-contribution{height:205px}
+ .phasor-readout{align-items:flex-start;flex-direction:column}
+ .phasor-readout strong{text-align:left}
+ .phasor-equation{grid-template-columns:minmax(0,1fr);gap:8px}
+ .phasor-equation>div{display:flex;justify-content:space-between;gap:10px}
+ .phasor-equation strong{text-align:right}
+}
+
+.phasor-spectrum-legend{display:flex;gap:13px;flex-wrap:wrap;margin:7px 0 2px;color:#8993a6;font-size:9px}
+.phasor-spectrum-legend span{display:inline-flex;align-items:center;gap:5px}
+.phasor-spectrum-legend i{display:inline-block;width:13px;height:3px;border-radius:2px}
+.phasor-spectrum-legend .final-key{background:#b8d9d8}
+.phasor-spectrum-legend .partial-key{background:#6558df}
+.phasor-response{height:205px;cursor:crosshair}
+.phasor-phase-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:7px;color:#465168}
+.phasor-phase-head strong{font-size:10px}
+.phasor-phase-head span{color:#a0a8b7;font:8px var(--mono)}
+.phasor-phase{height:112px;cursor:crosshair}
+.phasor-response-readout{margin-top:7px}
+.phasor-spectrum-summary{display:flex;gap:14px;flex-wrap:wrap;padding-top:7px;color:#929bad;font-size:9px}
+.phasor-spectrum-summary strong{margin-left:4px;color:#4e5b73;font:600 10px var(--mono)}
+@media(max-width:650px){.phasor-response{height:190px}.phasor-phase{height:112px}.phasor-response-readout{align-items:flex-start;flex-direction:column}.phasor-spectrum-summary{gap:8px 13px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="/"><span class="brand-icon">∿</span><span>SONGLLL <small> / MATH LAB</small></span></a><div class="header-right"><span class="status"><i></i> INTERACTIVE</span><a href="/project/">项目列表 ↗</a></div></header>
+<main class="page">
+<section class="intro"><div><div class="kicker">MATHEMATICS / SIGNAL & FREQUENCY</div><h1>傅里叶变换实验室</h1><p>从波的叠加到旋转向量，从频谱到轮廓重建。选择一个实验，直接操作数学对象。</p></div><div class="intro-meta"><strong>06</strong> INTERACTIVE MODULES<br>CANVAS + THREE.JS</div></section>
+<div class="app">
+<aside class="sidebar"><div class="side-label">EXPERIMENTS / 实验目录</div>
+<button class="module-tab active" data-tab="wave"><span class="module-icon">≋</span><span class="module-text"><strong>波的叠加</strong><small>3D HARMONIC LAYERS</small></span></button>
+<button class="module-tab" data-tab="synthesis"><span class="module-icon">∿</span><span class="module-text"><strong>合成实验室</strong><small>WAVEFORM SYNTHESIS</small></span></button>
+<button class="module-tab" data-tab="winding"><span class="module-icon">∑</span><span class="module-text"><strong>频率匹配</strong><small>DFT / PHASOR SUM</small></span></button>
+<button class="module-tab" data-tab="frequency"><span class="module-icon">▥</span><span class="module-text"><strong>时频 3D</strong><small>3D SPECTRUM</small></span></button>
+<button class="module-tab" data-tab="drawing"><span class="module-icon">♡</span><span class="module-text"><strong>圆周画图</strong><small>FOURIER DRAWING</small></span></button>
+<button class="module-tab" data-tab="filter"><span class="module-icon">⌁</span><span class="module-text"><strong>滤波实验</strong><small>FILTER & AUDIO</small></span></button>
+<div class="side-footer">每个模块独立运行。进入 3D 模块时再初始化场景，减少空闲时的 GPU 开销。</div>
+</aside>
+<div class="main">
+<section class="module active" id="tab-wave">
+<div class="module-head"><div class="module-heading"><span class="number">01</span><div><h2>波的叠加</h2><p>把不同频率的谐波沿空间分层排列，观察它们如何组成一个复杂波形。</p></div></div><span class="module-tag">THREE.JS / LAYERED WAVES</span></div>
+<div class="module-body"><div class="stage large"><span class="stage-label">HARMONIC LAYERS / DRAG TO ROTATE</span><span class="stage-label right" id="wave3dStatus">INITIALIZING</span><div id="wave3d" class="three-host"></div></div>
+<div class="control-row"><div class="control" style="min-width:130px"><label for="waveForm3D">目标波形</label><select class="select" id="waveForm3D"><option value="square">方波</option><option value="saw">锯齿波</option><option value="triangle">三角波</option></select></div><div class="control"><label for="waveLayers">谐波层数</label><input id="waveLayers" type="range" min="1" max="16" value="6"><output id="waveLayersV">6</output></div><div class="control"><label for="waveAmp">振幅</label><input id="waveAmp" type="range" min=".2" max="1.5" step=".1" value=".8"><output id="waveAmpV">0.8</output></div><div class="control"><label for="waveSpeed">旋转速度</label><input id="waveSpeed" type="range" min="0" max="2" step=".1" value=".5"><output id="waveSpeedV">0.5</output></div><button class="btn secondary" id="wavePause">暂停旋转</button></div>
+<div class="info-strip"><span>↗</span><div><b>观察重点：</b>每一层代表一个谐波，层数增加时，叠加结果会出现更丰富的细节。拖动场景可以从不同角度观察这些波形之间的关系。</div></div></div></section>
+
+<section class="module" id="tab-synthesis">
+<div class="module-head"><div class="module-heading"><span class="number">02</span><div><h2>合成实验室</h2><p>切换经典波形，调整谐波数量，观察时域曲线与频谱柱之间的对应关系。</p></div></div><span class="module-tag">FOURIER SERIES</span></div>
+<div class="module-body"><div class="control-row" style="margin-top:0"><div class="segment" id="waveTypes"><button data-wave="sine">正弦</button><button data-wave="square" class="active">方波</button><button data-wave="saw">锯齿</button><button data-wave="triangle">三角</button></div><div class="control"><label for="harmonics">谐波数量</label><input id="harmonics" type="range" min="1" max="31" step="1" value="9"><output id="harmonicsV">9</output></div></div>
+<div class="grid-two" style="margin-top:13px"><div class="subpanel"><div class="subhead"><strong>合成波形</strong><span>TIME DOMAIN</span></div><canvas class="plot" id="synthWave"></canvas></div><div class="subpanel"><div class="subhead"><strong>谐波频谱</strong><span>FREQUENCY DOMAIN</span></div><canvas class="plot" id="synthSpectrum"></canvas></div></div>
+<div class="stats"><div class="stat"><span>当前波形</span><strong id="synthType">SQUARE</strong></div><div class="stat"><span>参与谐波</span><strong id="synthCount">5</strong></div><div class="stat"><span>近似误差</span><strong id="synthError">—</strong></div></div>
+<div class="info-strip"><span>↗</span><div><b>观察重点：</b>方波主要由奇次谐波构成；增加谐波后，边缘会越来越陡，但跳变附近仍会出现过冲，这就是 Gibbs 现象。</div></div></div></section>
+
+<section class="module" id="tab-winding">
+<div class="module-head"><div class="module-heading"><span class="number">03</span><div><h2>频率匹配实验</h2><p>选一个频率，让它逐个“检查”原始信号。观察每个样本贡献如何首尾相接，最后形成一个复数结果。</p></div></div><span class="module-tag">DISCRETE FOURIER TRANSFORM</span></div>
+<div class="module-body">
+  <div class="phasor-control-grid">
+    <div class="phasor-field"><label for="windInput">输入信号 x[n]</label><select class="select" id="windInput" block><option value="sine">单频正弦 · k = 5</option><option value="cosine">单频余弦 · k = 5</option><option value="double">双频信号 · k = 4 + 11</option><option value="comb">谐波梳状信号</option><option value="noise">宽频混合信号</option><option value="sweep">连续扫频信号</option><option value="zero">零信号（边界情况）</option></select></div>
+    <div class="phasor-field"><div class="phasor-label-line"><label for="windFreq">检测频率 k</label><output id="windFreqV">5</output></div><input id="windFreq" type="range" min="0" max="128" step="1" value="5"><div class="phasor-range-hint"><span>0 · 直流</span><span>128 · 奈奎斯特</span></div></div>
+  </div>
+  <div class="phasor-transport">
+    <button class="btn" id="windPlay">▶ 播放</button>
+    <button class="btn secondary" id="windPrev">上一采样</button>
+    <button class="btn secondary" id="windNext">下一采样</button>
+    <button class="btn secondary" id="windScan">扫描频率</button>
+    <button class="btn secondary" id="windReset">重置</button>
+    <span class="phasor-state" id="windState">准备就绪 · 0 / 256</span>
+  </div>
+  <div class="phasor-progress">
+    <div class="phasor-label-line"><label for="windStep">已累加样本数 m</label><output id="windStepV">0 / 256</output></div>
+    <input id="windStep" type="range" min="0" max="256" step="1" value="0">
+    <div class="phasor-range-hint"><span>从第 0 个样本开始</span><span>全部 256 个样本</span></div>
+  </div>
+
+  <div class="phasor-grid">
+    <section class="phasor-panel">
+      <div class="phasor-panel-head"><div><strong>01 · 原始信号</strong><small>TIME DOMAIN · x[n]</small></div><span class="phasor-chip">输入</span></div>
+      <canvas class="phasor-canvas phasor-source" id="windSource"></canvas>
+      <div class="phasor-readout"><span id="windSourceIndex">当前样本 n = 0</span><strong id="windSourceValue">x[0] = 0.000</strong></div>
+    </section>
+
+    <section class="phasor-panel">
+      <div class="phasor-panel-head"><div><strong>02 · 旋转因子</strong><small>UNIT PHASOR · e<sup>−i2πkn/N</sup></small></div><span class="phasor-chip">方向</span></div>
+      <canvas class="phasor-canvas phasor-unit" id="windingProbe"></canvas>
+      <div class="phasor-readout"><span id="windAngle">θ = 0°</span><strong id="windUnitValue">uₙ = 1 + 0i</strong></div>
+    </section>
+
+    <section class="phasor-panel">
+      <div class="phasor-panel-head"><div><strong>03 · 计算单个样本的贡献</strong><small>WEIGHTED PHASOR · vₙ = x[n]uₙ</small></div><span class="phasor-chip">乘法</span></div>
+      <canvas class="phasor-canvas phasor-contribution" id="windContribution"></canvas>
+      <div class="phasor-readout"><span id="windContributionInput">x[n] = 0.000</span><strong id="windContributionValue">vₙ = 0.000 + 0.000i</strong></div>
+      <div class="phasor-contribution-math" id="windContributionMath">vₙ = x[n] × (cos θ + i sin θ)</div>
+    </section>
+
+    <section class="phasor-panel">
+      <div class="phasor-panel-head"><div><strong>04 · 向量首尾相接</strong><small>PARTIAL SUM · Sₘ</small></div><span class="phasor-chip">加法</span></div>
+      <canvas class="phasor-canvas phasor-sum" id="winding2d"></canvas>
+      <div class="phasor-readout"><span id="windSumProgress">已连接 0 根向量</span><strong id="windPartialStat">Sₘ = 0.000 + 0.000i</strong></div>
+    </section>
+
+    <section class="phasor-panel">
+      <div class="phasor-panel-head"><div><strong>05 · 完整频率响应</strong><small>COMPLEX DFT COEFFICIENTS · X[k]</small></div><span class="phasor-chip">结果</span></div>
+      <div class="phasor-spectrum-legend"><span><i class="final-key"></i>完整幅度谱 A[k]</span><span><i class="partial-key"></i>当前部分谱 |Sₘ[k]|</span></div><canvas class="phasor-canvas phasor-response" id="windResponse" aria-label="点击选择频率的幅度频谱，紫色曲线随采样进度变化"></canvas><div class="phasor-phase-head"><strong>相位谱 ∠X[k]</strong><span>PHASE / −180° … +180°</span></div><canvas class="phasor-canvas phasor-phase" id="windPhase" aria-label="各频率分量的相位角，点击可选择频率"></canvas>
+      <div class="phasor-readout phasor-response-readout"><span id="windResponseLabel">当前检测 k = 5</span><strong id="windFinalStat">X[5] = 0.000 + 0.000i</strong></div><div class="phasor-spectrum-summary"><span>幅度 A[k] <strong id="windFinalAmplitude">1.000</strong></span><span>相位 ∠X[k] <strong id="windFinalPhase">−90.0°</strong></span></div>
+    </section>
+  </div>
+
+  <div class="phasor-metrics">
+    <div class="phasor-metric"><span>当前样本贡献 vₙ</span><strong id="windContributionStat">0.000 + 0.000i</strong></div>
+    <div class="phasor-metric"><span>部分和长度 |Sₘ|</span><strong id="windPartialMagnitude">0.000</strong></div>
+    <div class="phasor-metric"><span>完整响应幅度 |X[k]|</span><strong id="windFinalMagnitude">0.000</strong></div>
+    <div class="phasor-metric"><span>已处理比例</span><strong id="windCompletion">0%</strong></div>
+  </div>
+
+  <div class="phasor-explain">
+    <div class="phasor-equation">
+      <div><span>每个样本贡献</span><strong>vₙ = x[n] · e<sup>−i2πkn/N</sup></strong></div>
+      <div><span>逐步累加</span><strong>Sₘ = Σ<sub>n=0</sub><sup>m−1</sup> vₙ</strong></div>
+      <div><span>完整变换</span><strong>X[k] = S<sub>N</sub></strong></div>
+    </div>
+    <p id="windExplanation">现在显示的是单频正弦信号。选择 k = 5，逐步累加 256 个样本，观察最终响应；再把 k 改成 8，对比失配时的抵消。</p>
+  </div>
+</div>
+</section>
+
+<section class="module" id="tab-frequency">
+<div class="module-head"><div class="module-heading"><span class="number">04</span><div><h2>时频 3D</h2><p>把连续多个时刻的频谱沿时间轴铺开，观察双频山脊、连续扫频与离散跳频。</p></div></div><span class="module-tag">THREE.JS / INSTANCEDMESH</span></div>
+<div class="module-body"><div class="stage large"><span class="stage-label">3D FREQUENCY FIELD</span><span class="stage-label right" id="freq3dStatus">WAITING</span><div id="frequency3d" class="three-host"></div></div>
+<div class="control-row"><div class="control"><label for="freqPreset">信号结构</label><select class="select" id="freqPreset"><option value="double">双频山脊</option><option value="comb">谐波梳状谱</option><option value="noise">宽频分布</option><option value="sweep">连续扫频</option><option value="jump">离散跳频</option></select></div><div class="control"><label for="freqMotion">扫描速度</label><input id="freqMotion" type="range" min=".2" max="2.5" step=".1" value="1"><output id="freqMotionV">1.0</output></div><button class="btn secondary" id="freqPulse">脉冲效果：开</button></div>
+<div class="info-strip"><span>↗</span><div><b>观察重点：</b>柱高代表频率分量的强度；谐波梳状谱会出现等间距峰值，双频信号则形成两个主要峰。场景支持拖动旋转。</div></div></div></section>
+
+<section class="module" id="tab-drawing">
+<div class="module-head"><div class="module-heading"><span class="number">05</span><div><h2>圆周画图</h2><p>用一组旋转向量重新描绘目标轮廓。改变参与的频率分量，观察图形如何逐渐成形。</p></div></div><span class="module-tag">FOURIER EPICYCLES</span></div>
+<div class="module-body"><div class="control-row" style="margin-top:0"><div class="shape-buttons" id="shapeButtons"><button data-shape="heart" class="active">心形</button><button data-shape="star">星形</button><button data-shape="butterfly">蝴蝶</button><button data-shape="flower">花瓣</button></div><div class="control"><label for="circleTerms">向量数量</label><input id="circleTerms" type="range" min="1" max="48" value="18"><output id="circleTermsV">18</output></div><button class="btn" id="circlePlay">暂停</button></div>
+<div class="stage large" style="margin-top:13px"><span class="stage-label">ROTATING VECTORS / EPICYCLES</span><span class="stage-label right" id="circleStatus">DRAWING CONTOUR</span><canvas id="epicycleCanvas" style="height:365px;min-height:365px"></canvas></div>
+<div class="stats"><div class="stat"><span>轮廓采样</span><strong>256 POINTS</strong></div><div class="stat"><span>已启用向量</span><strong id="circleCount">18</strong></div><div class="stat"><span>当前相位</span><strong id="circlePhase">0.00</strong></div></div>
+<div class="info-strip"><span>↗</span><div><b>观察重点：</b>每个圆代表一个旋转分量，圆心由前一个向量的终点决定。增加向量数量，末端轨迹会更接近目标轮廓。</div></div></div></section>
+
+<section class="module" id="tab-filter">
+<div class="module-head"><div class="module-heading"><span class="number">06</span><div><h2>滤波实验</h2><p>在频域中保留或删除指定频率，再通过逆变换还原信号，并试听处理前后的差异。</p></div></div><span class="module-tag">FILTER / IDFT / WEB AUDIO</span></div>
+<div class="module-body"><div class="control-row" style="margin-top:0"><div class="segment" id="filterMode"><button data-mode="low" class="active">低通</button><button data-mode="high">高通</button></div><div class="control"><label for="filterCut">截止频率</label><input id="filterCut" type="range" min="1" max="40" value="9"><output id="filterCutV">9</output></div><div class="audio-buttons"><button class="btn" id="playOriginal">▶ 原始信号</button><button class="btn" id="playFiltered">▶ 滤波后</button><button class="btn secondary" id="stopAudio">■ 停止</button></div></div>
+<div class="dual"><div class="subpanel"><div class="subhead"><strong>频域滤波窗口</strong><span id="filterModeLabel">LOW-PASS</span></div><canvas class="plot" id="filterSpectrum"></canvas></div><div class="subpanel"><div class="subhead"><strong>滤波后的频谱</strong><span>AFTER MASK</span></div><canvas class="plot" id="filteredSpectrum"></canvas></div></div>
+<div class="subpanel" style="margin-top:13px"><div class="subhead"><strong>逆变换重建信号</strong><span>TIME DOMAIN</span></div><canvas class="plot" id="filterWave"></canvas><div class="legend" style="margin-top:7px"><span><i style="border-color:#aeb7c7"></i>原始信号</span><span><i style="border-color:#6558df"></i>滤波后</span></div></div>
+<div class="info-strip"><span>↗</span><div><b>观察重点：</b>低通滤波保留低频、削弱快速变化；高通滤波保留高频、去除缓慢变化。播放按钮会将两段采样数据送入 Web Audio，进行听觉对比。</div></div></div></section>
+</div></div>
+<footer><span>SONGLLL / FOURIER TRANSFORM LAB</span><span>CANVAS · THREE.JS · WEB AUDIO</span></footer>
+</main>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id),TAU=Math.PI*2,N=256,HALF=N/2;
+const C={purple:"#6558df",cyan:"#1a9eaa",orange:"#e78a5f",green:"#3b9a7c",ink:"#384359",muted:"#929bad",grid:"#e9edf3"};
+let active="wave",three=null,scenes={},signals={},epicycle={coeff:[],time:0,playing:true,shape:"heart",terms:18},audioContext=null,audioNode=null,filterMode="low";
+function fit(canvas){const r=canvas.getBoundingClientRect(),w=Math.max(130,r.width),h=Math.max(100,r.height),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);const ctx=canvas.getContext("2d");ctx.setTransform(d,0,0,d,0,0);return{ctx,w,h}}
+function chart(canvas,datasets,min=-1.2,max=1.2){const{ctx,w,h}=fit(canvas),l=35,r=10,t=14,b=23,pw=w-l-r,ph=h-t-b;ctx.clearRect(0,0,w,h);for(let j=0;j<=4;j++){const y=t+ph*j/4;ctx.strokeStyle=C.grid;ctx.beginPath();ctx.moveTo(l,y);ctx.lineTo(w-r,y);ctx.stroke();ctx.fillStyle="#a0a8b6";ctx.font="9px system-ui";ctx.textAlign="right";ctx.fillText((max-(max-min)*j/4).toFixed(1),l-5,y+3)}datasets.forEach(ds=>{ctx.beginPath();ds.data.forEach((v,i)=>{const x=l+i/Math.max(1,ds.data.length-1)*pw,y=t+(max-v)/(max-min)*ph;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.strokeStyle=ds.color;ctx.lineWidth=ds.width||2;ctx.lineJoin="round";ctx.stroke()});ctx.strokeStyle="#dfe4ec";ctx.beginPath();ctx.moveTo(l,t);ctx.lineTo(l,h-b);ctx.lineTo(w-r,h-b);ctx.stroke();ctx.font="9px system-ui";ctx.fillStyle="#9aa2b2";ctx.textAlign="left";ctx.fillText("0",l,h-7);ctx.textAlign="right";ctx.fillText("TIME",w-r,h-7)}
+function spectrum(canvas,values,highlight=-1){const{ctx,w,h}=fit(canvas),l=29,r=8,t=11,b=22,pw=w-l-r,ph=h-t-b,max=Math.max(.01,...values);ctx.clearRect(0,0,w,h);for(let j=0;j<3;j++){const y=t+ph*j/2;ctx.strokeStyle=C.grid;ctx.beginPath();ctx.moveTo(l,y);ctx.lineTo(w-r,y);ctx.stroke()}const slot=pw/values.length,bw=Math.max(1.5,Math.min(9,slot*.68));values.forEach((v,k)=>{const bh=v/max*ph,x=l+k*slot+(slot-bw)/2;ctx.fillStyle=k===highlight?C.purple:(v===0?"#e8ebf1":C.cyan);ctx.globalAlpha=k===highlight?1:.82;ctx.fillRect(x,t+ph-bh,bw,bh);ctx.globalAlpha=1});ctx.font="9px system-ui";ctx.fillStyle="#9aa2b2";ctx.textAlign="left";ctx.fillText("0",l,h-7);ctx.textAlign="right";ctx.fillText("FREQUENCY",w-r,h-7)}
+function dftReal(x){const n=x.length,re=new Float64Array(n),im=new Float64Array(n);for(let k=0;k<n;k++)for(let j=0;j<n;j++){const a=TAU*k*j/n;re[k]+=x[j]*Math.cos(a)/n;im[k]-=x[j]*Math.sin(a)/n}return{re,im}}
+function idft(s){const n=s.re.length;return Array.from({length:n},(_,j)=>{let v=0;for(let k=0;k<n;k++){const a=TAU*k*j/n;v+=s.re[k]*Math.cos(a)-s.im[k]*Math.sin(a)}return v})}
+function ampSpectrum(s){return Array.from({length:HALF+1},(_,k)=>Math.hypot(s.re[k],s.im[k])*(k===0||k===HALF?1:2))}
+function harmonicSignal(type,count=9){return Array.from({length:512},(_,i)=>{const t=i/512;let y=0;for(let k=1;k<=count;k++){let a=0;if(type==="sine")a=k===1?1:0;if(type==="square"&&k%2===1)a=4/Math.PI/k;if(type==="saw")a=2/Math.PI*(k%2===1?1:-1)/k;if(type==="triangle"&&k%2===1)a=8/(Math.PI*Math.PI)*((k%4===1)?1:-1)/(k*k);y+=a*Math.sin(TAU*k*t)}return y})}
+function sampleSignal(type){return Array.from({length:N},(_,i)=>{const t=i/N;if(type==="sine")return Math.sin(TAU*5*t);if(type==="double")return .8*Math.sin(TAU*4*t)+.53*Math.sin(TAU*11*t+.3);if(type==="comb"){let v=0;for(let k=2;k<=24;k+=2)v+=.7*Math.sin(TAU*k*t)/Math.sqrt(k);return v}if(type==="noise"){let v=0;for(let k=1;k<=30;k++)v+=Math.sin(TAU*k*t+(k*17%9))*.24/Math.sqrt(k);return v}if(type==="sweep")return .8*Math.sin(TAU*(3+10*t)*t);return .5*Math.sin(TAU*4*t)+.6*Math.sin(TAU*9*t+.4)})}
+const tabButtons=[...document.querySelectorAll(".module-tab")],modules=[...document.querySelectorAll(".module")];
+tabButtons.forEach(b=>b.addEventListener("click",()=>activate(b.dataset.tab)));
+function activate(id){active=id;Object.values(scenes).forEach(scene=>scene.stop());tabButtons.forEach(b=>b.classList.toggle("active",b.dataset.tab===id));modules.forEach(m=>m.classList.toggle("active",m.id==="tab-"+id));requestAnimationFrame(()=>{if(id==="wave"){if(waveScene)scenes.wave3d?.start();else initWave3D()}if(id==="winding"){drawWinding();if(windPlaying&&!document.hidden&&!windRAF)windRAF=requestAnimationFrame(animateWinding)}if(id==="frequency"){if(freqScene)scenes.frequency3d?.start();else initFrequency3D()}if(id==="synthesis")drawSynthesis();if(id==="drawing")drawEpicycles();if(id==="filter")drawFilter()})}
+
+// Three.js is loaded only when a 3D module is first opened.
+async function loadThree(){if(three)return three;try{let m;try{m=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js")}catch(firstError){try{m=await import("https://unpkg.com/three@0.160.0/build/three.module.js")}catch(secondError){m=await import("https://esm.sh/three@0.160.0")}}three=m;return m}catch(e){$("wave3dStatus").textContent="THREE.JS LOAD FAILED";$("freq3dStatus").textContent="THREE.JS LOAD FAILED";return null}}
+function createScene(hostId,initialDistance=13){const T=three,host=$(hostId);if(!T||!host)return null;const old=scenes[hostId];if(old){old.dispose();delete scenes[hostId]}const scene=new T.Scene();scene.background=new T.Color("#fbfcff");scene.fog=new T.Fog("#fbfcff",17,36);const camera=new T.PerspectiveCamera(43,host.clientWidth/Math.max(1,host.clientHeight),.1,100);camera.position.set(initialDistance*.72,initialDistance*.52,initialDistance);camera.lookAt(0,0,0);let renderer;try{renderer=new T.WebGLRenderer({antialias:true,alpha:false})}catch(error){host.innerHTML='<div style="display:grid;place-items:center;min-height:100%;padding:24px;color:#8791a4;font:11px/1.8 system-ui;text-align:center">当前浏览器无法启用 WebGL。<br>二维实验仍可正常使用。</div>';return null}renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.setSize(host.clientWidth,host.clientHeight);renderer.outputColorSpace=T.SRGBColorSpace;host.innerHTML="";host.appendChild(renderer.domElement);scene.add(new T.AmbientLight(0xffffff,.8));const light=new T.DirectionalLight(0xffffff,1.1);light.position.set(5,8,7);scene.add(light);const grid=new T.GridHelper(18,18,"#e1e6ef","#edf0f5");grid.position.y=-2.5;scene.add(grid);
+let dragging=false,px=0,py=0,theta=Math.atan2(camera.position.x,camera.position.z),phi=Math.acos(camera.position.y/ camera.position.length()),radius=camera.position.length();const down=e=>{dragging=true;px=e.clientX;py=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)},move=e=>{if(!dragging)return;e.preventDefault();theta-=(e.clientX-px)*.008;phi=Math.max(.22,Math.min(1.42,phi-(e.clientY-py)*.006));px=e.clientX;py=e.clientY;place()},up=()=>dragging=false,wheel=e=>{e.preventDefault();radius=Math.max(7,Math.min(25,radius+e.deltaY*.015));place()},place=()=>{camera.position.set(radius*Math.sin(phi)*Math.sin(theta),radius*Math.cos(phi),radius*Math.sin(phi)*Math.cos(theta));camera.lookAt(0,0,0)};renderer.domElement.addEventListener("pointerdown",down);renderer.domElement.addEventListener("pointermove",move);renderer.domElement.addEventListener("pointerup",up);renderer.domElement.addEventListener("pointercancel",up);const wheelTarget=host.parentElement||host;wheelTarget.addEventListener("wheel",wheel,{passive:false,capture:true});const resize=()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)};const ro=new ResizeObserver(resize);ro.observe(host);let disposed=false,raf=0,update=()=>{};const moduleForHost=hostId==="wave3d"?"wave":hostId==="winding3d"?"winding":"frequency",isVisible=()=>{const rect=host.getBoundingClientRect();return active===moduleForHost&&rect.bottom>0&&rect.top<innerHeight&&rect.right>0&&rect.left<innerWidth&&document.visibilityState!=="hidden"};const animate=()=>{raf=0;if(disposed||!isVisible())return;update(performance.now());renderer.render(scene,camera);raf=requestAnimationFrame(animate)};const startRender=()=>{if(!disposed&&!raf&&isVisible())raf=requestAnimationFrame(animate)},stopRender=()=>{if(raf){cancelAnimationFrame(raf);raf=0}},onVisibility=()=>{if(document.visibilityState==="hidden")stopRender();else startRender()};document.addEventListener("visibilitychange",onVisibility);const handle={scene,camera,renderer,T,setUpdate(fn){update=fn},start:startRender,stop:stopRender,dispose(){disposed=true;stopRender();document.removeEventListener("visibilitychange",onVisibility);ro.disconnect();renderer.dispose();renderer.domElement.removeEventListener("pointerdown",down);renderer.domElement.removeEventListener("pointermove",move);renderer.domElement.removeEventListener("pointerup",up);renderer.domElement.removeEventListener("pointercancel",up);wheelTarget.removeEventListener("wheel",wheel,true)}};scenes[hostId]=handle;startRender();return handle}
+
+let waveScene=null,wavePaused=false,waveInitializing=false;
+async function initWave3D(){if(waveScene||waveInitializing)return;waveInitializing=true;const T=await loadThree();if(!T){waveInitializing=false;return;}waveScene=createScene("wave3d",14);if(!waveScene){waveInitializing=false;return;}const {scene}=waveScene;const group=new T.Group();scene.add(group);const base=new T.AxesHelper(2);base.position.set(-5,-2,0);scene.add(base);waveScene.group=group;updateWaveLayers();waveScene.setUpdate((now)=>{if(!wavePaused){group.rotation.y+=Number($("waveSpeed").value)*.0015} });$("wave3dStatus").textContent="DRAG TO ROTATE";waveInitializing=false}
+function waveCoefficient(type,k){if(type==="square")return k%2?4/(Math.PI*k):0;if(type==="saw")return 2/Math.PI*(k%2?1:-1)/k;return k%2?8/(Math.PI*Math.PI*k*k)*(k%4===1?1:-1):0}
+function updateWaveLayers(){if(!waveScene)return;const T=three,g=waveScene.group;while(g.children.length){const o=g.children[g.children.length-1];g.remove(o);o.geometry?.dispose();if(o.material){Array.isArray(o.material)?o.material.forEach(m=>m.dispose()):o.material.dispose()}}const count=Number($("waveLayers").value),amp=Number($("waveAmp").value),type=$("waveForm3D").value,colors=[0x6558df,0x1a9eaa,0xe78a5f,0x7291d5,0x56a98d,0x9a83d8],samples=280,componentScale=2.1;let totalMax=0;for(let i=0;i<samples;i++){let y=0;for(let k=1;k<=count;k++)y+=waveCoefficient(type,k)*Math.sin(k*i/samples*TAU);totalMax=Math.max(totalMax,Math.abs(y))}const normalize=totalMax>0?Math.min(1,1.15/totalMax):1;for(let k=1;k<=count;k++){const coefficient=waveCoefficient(type,k);if(Math.abs(coefficient)<1e-7)continue;const pts=[];for(let i=0;i<samples;i++){const t=i/samples*TAU;pts.push(new T.Vector3((i/samples-.5)*10,Math.sin(k*t)*coefficient*amp*componentScale*normalize,(k-(count+1)/2)*.34))}const geo=new T.BufferGeometry().setFromPoints(pts),mat=new T.LineBasicMaterial({color:colors[(k-1)%colors.length],transparent:true,opacity:.82});g.add(new T.Line(geo,mat))}const sum=[];for(let i=0;i<samples;i++){const t=i/samples*TAU;let y=0;for(let k=1;k<=count;k++)y+=waveCoefficient(type,k)*Math.sin(k*t);sum.push(new T.Vector3((i/samples-.5)*10,y*amp*componentScale*normalize,(count+1)*.34))}g.add(new T.Line(new T.BufferGeometry().setFromPoints(sum),new T.LineBasicMaterial({color:0x252b3c,linewidth:2})))}
+["waveLayers","waveAmp","waveSpeed"].forEach(id=>$(id).addEventListener("input",()=>{$(id+"V").textContent=Number($(id).value).toFixed(id==="waveLayers"?0:1);if(id!=="waveSpeed")updateWaveLayers()}));$("waveForm3D").addEventListener("change",updateWaveLayers);
+$("wavePause").addEventListener("click",()=>{wavePaused=!wavePaused;$("wavePause").textContent=wavePaused?"继续旋转":"暂停旋转"});
+
+// Synthesis laboratory
+let synthType="square";
+function drawSynthesis(){const count=Number($("harmonics").value),data=harmonicSignal(synthType,count),n=256,samp=Array.from({length:n},(_,i)=>data[Math.floor(i*data.length/n)]),spec=ampSpectrum(dftReal(samp));chart($("synthWave"),[{data,color:C.purple}],-1.5,1.5);spectrum($("synthSpectrum"),spec.slice(0,65));$("harmonicsV").textContent=count;$("synthType").textContent=synthType.toUpperCase();$("synthCount").textContent=synthType==="sine"?1:(synthType==="square"||synthType==="triangle"?Math.ceil(count/2):count);const reference=harmonicSignal(synthType,127);const err=Math.sqrt(reference.reduce((sum,v,i)=>sum+(v-data[i])**2,0)/reference.length);$("synthError").textContent=err.toFixed(3)}
+$("harmonics").addEventListener("input",drawSynthesis);$("waveTypes").addEventListener("click",e=>{const b=e.target.closest("button[data-wave]");if(!b)return;synthType=b.dataset.wave;document.querySelectorAll("#waveTypes button").forEach(x=>x.classList.toggle("active",x===b));drawSynthesis()});
+
+// Frequency matching experiment — all four views share one discrete sample count m.
+const WIND_N=N;
+let windSignal="sine",windK=5,windM=0,windPlaying=false,windRAF=0,windLastTime=0,windAccumulator=0,windScanTimer=0,windModel=null;
+function windingSignal(type){
+  if(type==="cosine")return Array.from({length:WIND_N},(_,n)=>Math.cos(TAU*5*n/WIND_N));
+  if(type==="zero")return Array(WIND_N).fill(0);
+  return sampleSignal(type);
+}
+function formatComplex(re,im,digits=3){
+  const a=Math.abs(re)<.0005?0:re,b=Math.abs(im)<.0005?0:im;
+  return a.toFixed(digits)+(b<0?" − ":" + ")+Math.abs(b).toFixed(digits)+"i";
+}
+function buildWindingModel(){
+  const signal=windingSignal(windSignal),terms=new Array(WIND_N),sums=new Array(WIND_N+1);
+  const dft={re:new Float64Array(HALF+1),im:new Float64Array(HALF+1)};
+  const prefixRe=new Array(HALF+1),prefixIm=new Array(HALF+1),finalAmplitude=new Float64Array(HALF+1);
+  let responseScale=0,maxSample=0,re=0,im=0,pathMax=0;
+  sums[0]={re:0,im:0};
+  for(let n=0;n<WIND_N;n++)maxSample=Math.max(maxSample,Math.abs(signal[n]));
+  for(let k=0;k<=HALF;k++){
+    const pr=new Float64Array(WIND_N+1),pi=new Float64Array(WIND_N+1),factor=(k===0||k===HALF)?1/WIND_N:2/WIND_N;
+    let rr=0,ii=0;
+    for(let n=0;n<WIND_N;n++){
+      const angle=-TAU*k*n/WIND_N,v=signal[n];
+      rr+=v*Math.cos(angle);ii+=v*Math.sin(angle);
+      pr[n+1]=rr;pi[n+1]=ii;
+      responseScale=Math.max(responseScale,Math.hypot(rr,ii)*factor);
+    }
+    prefixRe[k]=pr;prefixIm[k]=pi;dft.re[k]=rr;dft.im[k]=ii;
+    finalAmplitude[k]=Math.hypot(rr,ii)*factor;
+  }
+  for(let n=0;n<WIND_N;n++){
+    const theta=-TAU*windK*n/WIND_N,c=Math.cos(theta),ss=Math.sin(theta);
+    const vr=signal[n]*c,vi=signal[n]*ss;
+    terms[n]={re:vr,im:vi,theta};
+    re+=vr;im+=vi;sums[n+1]={re,im};
+    pathMax=Math.max(pathMax,Math.hypot(re,im));
+  }
+  windModel={signal,dft,terms,sums,pathMax,maxSample,prefixRe,prefixIm,finalAmplitude,responseScale:Math.max(responseScale,.000001)};
+}
+function drawCanvasArrow(ctx,x1,y1,x2,y2,color,width=2,dash=[]){
+  const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);
+  ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=width;ctx.lineCap="round";ctx.setLineDash(dash);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);
+  if(len>5){const a=Math.atan2(dy,dx),head=Math.min(8,Math.max(4,len*.35));ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-head*Math.cos(a-.48),y2-head*Math.sin(a-.48));ctx.lineTo(x2-head*Math.cos(a+.48),y2-head*Math.sin(a+.48));ctx.closePath();ctx.fill()}
+  ctx.restore();
+}
+function drawWindingSource(){
+  const signal=windModel.signal,m=windM,n=Math.min(WIND_N-1,m),{ctx,w,h}=fit($("windSource"));
+  const l=34,r=10,t=12,b=22,pw=w-l-r,ph=h-t-b,maxAmp=Math.max(.5,...signal.map(v=>Math.abs(v)))*1.12;
+  ctx.clearRect(0,0,w,h);ctx.font="9px system-ui";ctx.strokeStyle=C.grid;ctx.fillStyle="#9aa3b3";
+  for(let j=0;j<=4;j++){const y=t+ph*j/4,v=maxAmp-(2*maxAmp)*j/4;ctx.beginPath();ctx.moveTo(l,y);ctx.lineTo(w-r,y);ctx.stroke();ctx.textAlign="right";ctx.fillText(v.toFixed(1),l-5,y+3)}
+  const xAt=i=>l+i/(WIND_N-1)*pw,yAt=v=>t+(maxAmp-v)/(2*maxAmp)*ph;
+  ctx.strokeStyle="#dfe4ec";ctx.beginPath();ctx.moveTo(l,t);ctx.lineTo(l,h-b);ctx.lineTo(w-r,h-b);ctx.stroke();
+  ctx.beginPath();signal.forEach((v,i)=>{if(i===0)ctx.moveTo(xAt(i),yAt(v));else ctx.lineTo(xAt(i),yAt(v))});ctx.strokeStyle=C.ink;ctx.lineWidth=1.8;ctx.lineJoin="round";ctx.stroke();
+  const px=xAt(n),py=yAt(signal[n]);ctx.strokeStyle=C.orange;ctx.lineWidth=1.3;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(px,t);ctx.lineTo(px,h-b);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle=C.orange;ctx.beginPath();ctx.arc(px,py,4.5,0,TAU);ctx.fill();
+  ctx.fillStyle="#98a1b1";ctx.textAlign="left";ctx.fillText("0",l,h-6);ctx.textAlign="center";ctx.fillText("128",xAt(128),h-6);ctx.textAlign="right";ctx.fillText("255",w-r,h-6);
+  $("windSourceIndex").textContent=m===WIND_N?"已读取全部样本":"当前样本 n = "+n;
+  $("windSourceValue").textContent=m===WIND_N?"最后一个样本 x[255] = "+signal[n].toFixed(3):"x["+n+"] = "+signal[n].toFixed(3);
+}
+function drawWindingUnit(){
+  const{ctx,w,h}=fit($("windingProbe")),m=windM,n=Math.min(WIND_N-1,m),term=windModel.terms[n],sample=windModel.signal[n];
+  const theta=term.theta,ux=Math.cos(theta),uy=Math.sin(theta),cx1=w*.28,cx2=w*.74,cy=h*.47,R=Math.min(h*.31,w*.19),maxSample=Math.max(.001,windModel.maxSample);
+  ctx.clearRect(0,0,w,h);ctx.font="9px system-ui";ctx.strokeStyle=C.grid;ctx.lineWidth=1;
+  for(const cx of[cx1,cx2]){ctx.beginPath();ctx.arc(cx,cy,R,0,TAU);ctx.stroke();ctx.beginPath();ctx.moveTo(cx-R-7,cy);ctx.lineTo(cx+R+7,cy);ctx.moveTo(cx,cy-R-7);ctx.lineTo(cx,cy+R+7);ctx.stroke()}
+  // Left: the unit complex factor rotates on the unit circle.
+  drawCanvasArrow(ctx,cx1,cy,cx1+ux*R*.88,cy-uy*R*.88,C.cyan,2.8);
+  ctx.fillStyle=C.cyan;ctx.beginPath();ctx.arc(cx1+ux*R*.88,cy-uy*R*.88,3.5,0,TAU);ctx.fill();
+  // Right: x[n] scales the same direction; a negative sample reverses it automatically.
+  const weighted=sample/maxSample*R*.88;
+  drawCanvasArrow(ctx,cx2,cy,cx2+ux*weighted,cy-uy*weighted,C.orange,2.8);
+  ctx.fillStyle=C.orange;ctx.beginPath();ctx.arc(cx2+ux*weighted,cy-uy*weighted,3.5,0,TAU);ctx.fill();
+  ctx.fillStyle="#68748a";ctx.textAlign="center";ctx.fillText("单位向量 uₙ",cx1,h-12);ctx.fillText("样本贡献 x[n]uₙ",cx2,h-12);
+  ctx.fillStyle="#9aa3b3";ctx.textAlign="left";ctx.fillText("Im",cx1+5,cy-R-7);ctx.fillText("Re",cx1+R+4,cy+12);ctx.fillText("Im",cx2+5,cy-R-7);ctx.fillText("Re",cx2+R+4,cy+12);
+  const degrees=((theta*180/Math.PI)%360+360)%360;
+  $("windAngle").textContent="n = "+n+" · θ = "+degrees.toFixed(1)+"°";
+  $("windUnitValue").textContent="x[n] = "+sample.toFixed(3);
+}
+function drawWindingContribution(){
+  const{ctx,w,h}=fit($("windContribution")),m=windM,n=Math.min(WIND_N-1,m),term=windModel.terms[n],sample=windModel.signal[n];
+  const ux=Math.cos(term.theta),uy=Math.sin(term.theta),vx=term.re,vy=term.im;
+  const cy=h*.55,R=Math.min(w*.115,h*.29),centers=[w*.25,w*.75];
+  ctx.clearRect(0,0,w,h);ctx.font="10px system-ui";ctx.lineWidth=1;
+  const drawPlane=(cx,title,color,dx,dy,caption)=>{
+    ctx.fillStyle=color;ctx.textAlign="center";ctx.font="600 10px system-ui";ctx.fillText(title,cx,13);
+    ctx.strokeStyle=C.grid;ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,R,0,TAU);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx-R-7,cy);ctx.lineTo(cx+R+7,cy);ctx.moveTo(cx,cy-R-7);ctx.lineTo(cx,cy+R+7);ctx.stroke();
+    ctx.fillStyle="#98a1b1";ctx.font="9px system-ui";ctx.textAlign="left";ctx.fillText("Im",cx+4,cy-R-5);ctx.textAlign="right";ctx.fillText("Re",cx+R+8,cy-5);
+    if(Math.hypot(dx,dy)>1e-8)drawCanvasArrow(ctx,cx,cy,cx+dx,cy-dy,color,2.8);
+    else{ctx.fillStyle=color;ctx.beginPath();ctx.arc(cx,cy,3,0,TAU);ctx.fill()}
+    ctx.fillStyle="#778195";ctx.font="9px system-ui";ctx.textAlign="center";ctx.fillText(caption,cx,h-9);
+  };
+  // Both panels use the same coordinate scale: the contribution's length is exactly |x[n]| times the unit phasor length.
+  drawPlane(centers[0],"① 旋转因子 uₙ",C.cyan,ux*R*.78,uy*R*.78,"|uₙ| = 1");
+  drawPlane(centers[1],"② 贡献向量 vₙ",C.orange,vx*R*.78,vy*R*.78,"|vₙ| = |x[n]| = "+Math.abs(sample).toFixed(3));
+  ctx.fillStyle="#68748a";ctx.font="9px system-ui";ctx.textAlign="center";
+  ctx.fillText("vₙ = x[n] × uₙ   （两图采用相同长度刻度）",w*.5,31);
+  $("windContributionInput").textContent="x["+n+"] = "+sample.toFixed(3);
+  $("windContributionValue").textContent="vₙ = "+formatComplex(vx,vy);
+  $("windContributionMath").textContent="vₙ = "+sample.toFixed(3)+" × ("+ux.toFixed(3)+" "+(uy<0?"− ":"+ ")+Math.abs(uy).toFixed(3)+"i) = "+formatComplex(vx,vy);
+}
+function drawWindingSum(){
+  const{ctx,w,h}=fit($("winding2d")),m=windM,points=windModel.sums,cx=w/2,cy=h*.48,R=Math.min(w*.42,h*.37);
+  const maxRadius=Math.max(.000001,windModel.pathMax),scale=R/maxRadius;
+  const px=p=>cx+p.re*scale,py=p=>cy-p.im*scale;
+  ctx.clearRect(0,0,w,h);ctx.strokeStyle=C.grid;ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(18,cy);ctx.lineTo(w-12,cy);ctx.moveTo(cx,10);ctx.lineTo(cx,h-27);ctx.stroke();
+  for(const rr of[R*.33,R*.66,R]){ctx.beginPath();ctx.arc(cx,cy,rr,0,TAU);ctx.strokeStyle="#f0f2f6";ctx.stroke()}
+  ctx.fillStyle="#9aa3b3";ctx.font="9px system-ui";ctx.textAlign="left";ctx.fillText("Im",cx+5,12);ctx.textAlign="right";ctx.fillText("Re",w-12,cy-7);
+  // The pale guide shows the path that all N additions would trace.
+  ctx.beginPath();points.forEach((p,i)=>{if(i===0)ctx.moveTo(px(p),py(p));else ctx.lineTo(px(p),py(p))});ctx.strokeStyle="#e9e7f7";ctx.lineWidth=1.3;ctx.stroke();
+  // The completed vectors are connected head-to-tail: each segment is one sample contribution.
+  if(m>0){ctx.beginPath();for(let i=0;i<=m;i++){if(i===0)ctx.moveTo(px(points[i]),py(points[i]));else ctx.lineTo(px(points[i]),py(points[i]))}ctx.strokeStyle="#8b80df";ctx.lineWidth=2.4;ctx.lineJoin="round";ctx.stroke();
+    const stride=Math.max(1,Math.ceil(m/24));for(let i=stride-1;i<m;i+=stride){const a=points[i],b=points[i+1];drawCanvasArrow(ctx,px(a),py(a),px(b),py(b),"#b0a9e9",1.15)}
+  }
+  const current=points[m];
+  // Preview the next vector from the current endpoint; it is not included until the next step.
+  if(m<WIND_N){const term=windModel.terms[m],next={re:current.re+term.re,im:current.im+term.im};drawCanvasArrow(ctx,px(current),py(current),px(next),py(next),C.cyan,2.8,[3,2]);ctx.fillStyle=C.cyan;ctx.beginPath();ctx.arc(px(next),py(next),3,0,TAU);ctx.fill()}
+  // Resultant always starts at the origin and ends at the current partial sum.
+  drawCanvasArrow(ctx,cx,cy,px(current),py(current),C.orange,2.8);
+  ctx.fillStyle=C.orange;ctx.beginPath();ctx.arc(px(current),py(current),4,0,TAU);ctx.fill();
+  ctx.fillStyle="#5c6680";ctx.font="10px system-ui";ctx.textAlign="left";ctx.fillText("Sₘ",Math.min(w-28,px(current)+7),Math.max(15,py(current)-8));
+  $("windSumProgress").textContent="已连接 "+m+" / "+WIND_N+" 根样本向量";
+  $("windPartialStat").textContent="Sₘ = "+formatComplex(current.re,current.im);
+  $("windPartialMagnitude").textContent=Math.hypot(current.re,current.im).toFixed(3);
+  $("windContributionStat").textContent=m===WIND_N?"已完成":formatComplex(windModel.terms[m].re,windModel.terms[m].im);
+}
+function drawWindingResponse(){
+  const canvas=$("windResponse"),{ctx,w,h}=fit(canvas),l=31,r=9,t=13,b=24,pw=w-l-r,ph=h-t-b,m=windM,maxValue=windModel.responseScale*1.12;
+  const slot=pw/(HALF+1),barW=Math.max(1,Math.min(8,slot*.68)),xAt=k=>l+(k+.5)*slot,yAt=v=>t+ph-(v/maxValue)*ph;
+  ctx.clearRect(0,0,w,h);ctx.font="8px system-ui";
+  for(let j=0;j<=4;j++){const value=maxValue*j/4,y=t+ph-value/maxValue*ph;ctx.strokeStyle=C.grid;ctx.beginPath();ctx.moveTo(l,y);ctx.lineTo(w-r,y);ctx.stroke();ctx.fillStyle="#a0a8b7";ctx.textAlign="right";ctx.fillText(value.toFixed(2),l-5,y+3)}
+  ctx.strokeStyle="#dfe4ec";ctx.beginPath();ctx.moveTo(l,t);ctx.lineTo(l,h-b);ctx.lineTo(w-r,h-b);ctx.stroke();
+  // Full amplitude spectrum.
+  for(let k=0;k<=HALF;k++){const v=windModel.finalAmplitude[k],x=xAt(k),y=yAt(v);ctx.fillStyle=k===windK?C.orange:"#b8d9d8";ctx.globalAlpha=k===windK?1:.88;ctx.fillRect(x-barW/2,y,barW,Math.max(0,t+ph-y));ctx.globalAlpha=1}
+  // Partial spectrum: prefix S_m[k], with exactly the same one-sided amplitude normalization.
+  ctx.beginPath();
+  for(let k=0;k<=HALF;k++){const factor=(k===0||k===HALF)?1/WIND_N:2/WIND_N,v=Math.hypot(windModel.prefixRe[k][m],windModel.prefixIm[k][m])*factor,x=xAt(k),y=yAt(v);if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}
+  ctx.strokeStyle=C.purple;ctx.lineWidth=2;ctx.lineJoin="round";ctx.lineCap="round";ctx.stroke();
+  // The selected frequency is a movable vertical cursor, not a static illustration.
+  const sx=xAt(windK),fullY=yAt(windModel.finalAmplitude[windK]),factor=(windK===0||windK===HALF)?1/WIND_N:2/WIND_N,partialValue=Math.hypot(windModel.prefixRe[windK][m],windModel.prefixIm[windK][m])*factor,partialY=yAt(partialValue);
+  ctx.strokeStyle=C.orange;ctx.lineWidth=1.2;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(sx,t);ctx.lineTo(sx,h-b);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle=C.orange;ctx.beginPath();ctx.arc(sx,partialY,4,0,TAU);ctx.fill();
+  ctx.fillStyle="#929bad";ctx.textAlign="center";for(let k=0;k<=HALF;k+=16)ctx.fillText(String(k),xAt(k),h-7);
+  ctx.fillStyle="#929bad";ctx.textAlign="center";for(let k=0;k<=HALF;k+=32)ctx.fillText(String(k),xAt(k),h-7);ctx.textAlign="right";ctx.fillText("k",w-r,h-7);
+  // Phase plot, with low-amplitude bins faded because phase is undefined at zero.
+  const phaseCanvas=$("windPhase"),p=fit(phaseCanvas),pc=p.ctx,pw2=p.w,ph2=p.h,pl=31,pr=9,pt=9,pb=20,plotW=pw2-pl-pr,plotH=ph2-pt-pb;
+  pc.clearRect(0,0,pw2,ph2);pc.font="8px system-ui";
+  const phaseY=deg=>pt+(180-deg)/360*plotH,phaseX=k=>pl+(k+.5)/(HALF+1)*plotW;
+  for(const deg of[-180,-90,0,90,180]){const yy=phaseY(deg);pc.strokeStyle=deg===0?"#dfe4ec":C.grid;pc.beginPath();pc.moveTo(pl,yy);pc.lineTo(pw2-pr,yy);pc.stroke();pc.fillStyle="#9aa3b3";pc.textAlign="right";pc.fillText(deg+"°",pl-5,yy+3)}
+  const phaseThreshold=Math.max(.000001,Math.max(...windModel.finalAmplitude)*.008);
+  for(let k=0;k<=HALF;k++){const amp=windModel.finalAmplitude[k];if(amp<phaseThreshold)continue;const phase=Math.atan2(windModel.dft.im[k],windModel.dft.re[k])*180/Math.PI,x=phaseX(k),y=phaseY(phase);pc.beginPath();pc.arc(x,y,k===windK?4:2.2,0,TAU);pc.fillStyle=k===windK?C.orange:"#91b8b8";pc.fill()}
+  const selectedAmp=windModel.finalAmplitude[windK],selectedPhase=Math.atan2(windModel.dft.im[windK],windModel.dft.re[windK])*180/Math.PI;
+  pc.strokeStyle=C.orange;pc.setLineDash([3,3]);pc.beginPath();pc.moveTo(phaseX(windK),pt);pc.lineTo(phaseX(windK),ph2-pb);pc.stroke();pc.setLineDash([]);
+  pc.fillStyle="#929bad";pc.textAlign="center";for(let k=0;k<=HALF;k+=32)pc.fillText(String(k),phaseX(k),ph2-5);pc.textAlign="right";pc.fillText("k",pw2-pr,ph2-5);
+  const re=windModel.dft.re[windK],im=windModel.dft.im[windK];
+  $("windResponseLabel").textContent="k = "+windK+" · 当前 m = "+m+" / "+WIND_N;
+  $("windFinalStat").textContent="X["+windK+"] = "+formatComplex(re,im);
+  $("windFinalMagnitude").textContent=Math.hypot(re,im).toFixed(3);
+  $("windFinalAmplitude").textContent=selectedAmp.toFixed(3);
+  $("windFinalPhase").textContent=(selectedAmp<phaseThreshold?"—":(selectedPhase.toFixed(1)+"°"));
+}
+function drawWinding(){
+  if(!windModel)buildWindingModel();
+  drawWindingSource();drawWindingUnit();drawWindingContribution();drawWindingSum();drawWindingResponse();
+  $("windStep").value=String(windM);$("windStepV").textContent=windM+" / "+WIND_N;
+  $("windCompletion").textContent=(100*windM/WIND_N).toFixed(0)+"%";
+  $("windFreq").value=String(windK);$("windFreqV").textContent=windK;
+  $("windState").textContent=(windPlaying?"播放中 · ":"已暂停 · ")+windM+" / "+WIND_N;
+  const name=$("windInput").selectedOptions[0]?.textContent||"当前信号";
+  if(windM===WIND_N)$("windExplanation").textContent="已完成全部样本。此时紫色部分频谱与浅青色完整幅度谱重合。改变 k，观察对应频率的幅度与相位；自动扫描会逐个检查所有频率。";
+  else $("windExplanation").textContent="正在分析："+name+"。右下幅度谱中的浅青柱表示完整结果，紫色曲线表示当前 m 个样本得到的部分频谱；播放到最后，紫色曲线会与完整频谱重合。";
+}
+function stopWindingPlayback(){
+  windPlaying=false;windLastTime=0;windAccumulator=0;
+  if(windRAF){cancelAnimationFrame(windRAF);windRAF=0}
+  $("windPlay").textContent="▶ 播放";
+}
+function animateWinding(now){
+  windRAF=0;
+  if(!windPlaying||active!=="winding"||document.hidden){windLastTime=0;return}
+  if(!windLastTime)windLastTime=now;
+  const dt=Math.min(.08,(now-windLastTime)/1000);windLastTime=now;
+  windAccumulator+=dt*16;
+  const advance=Math.floor(windAccumulator);
+  if(advance>0){windAccumulator-=advance;windM=Math.min(WIND_N,windM+advance);drawWinding()}
+  if(windM>=WIND_N){stopWindingPlayback();drawWinding();return}
+  windRAF=requestAnimationFrame(animateWinding);
+}
+function startWindingPlayback(){
+  if(windM>=WIND_N)windM=0;
+  windPlaying=true;$("windPlay").textContent="Ⅱ 暂停";windLastTime=0;windAccumulator=0;
+  if(active==="winding"&&!document.hidden&&!windRAF)windRAF=requestAnimationFrame(animateWinding);
+  drawWinding();
+}
+function updateWindFrequency(){
+  windK=Math.max(0,Math.min(HALF,Number($("windFreq").value)||0));
+  buildWindingModel();drawWinding();
+}
+function stopFrequencyScan(){
+  if(windScanTimer){clearInterval(windScanTimer);windScanTimer=0}
+  $("windScan").textContent="扫描频率";
+}
+$("windInput").addEventListener("change",()=>{
+  stopWindingPlayback();stopFrequencyScan();windSignal=$("windInput").value;windM=0;buildWindingModel();drawWinding();
+});
+function selectWindFrequencyFromCanvas(canvas,event){const rect=canvas.getBoundingClientRect(),x=event.clientX-rect.left,l=31,r=9,pw=rect.width-l-r,k=Math.round((x-l)/pw*(HALF+1)-.5);windK=Math.max(0,Math.min(HALF,k));stopFrequencyScan();buildWindingModel();drawWinding()}
+$("windResponse").addEventListener("click",event=>selectWindFrequencyFromCanvas($("windResponse"),event));
+$("windPhase").addEventListener("click",event=>selectWindFrequencyFromCanvas($("windPhase"),event));
+$("windFreq").addEventListener("input",()=>{
+  stopFrequencyScan();updateWindFrequency();
+});
+$("windStep").addEventListener("input",()=>{
+  stopWindingPlayback();windM=Number($("windStep").value);drawWinding();
+});
+$("windPlay").addEventListener("click",()=>{
+  if(windPlaying){stopWindingPlayback();drawWinding()}
+  else startWindingPlayback();
+});
+$("windPrev").addEventListener("click",()=>{
+  stopWindingPlayback();windM=Math.max(0,windM-1);drawWinding();
+});
+$("windNext").addEventListener("click",()=>{
+  stopWindingPlayback();windM=Math.min(WIND_N,windM+1);drawWinding();
+});
+$("windReset").addEventListener("click",()=>{
+  stopWindingPlayback();stopFrequencyScan();windSignal="sine";windK=5;windM=0;
+  $("windInput").value=windSignal;buildWindingModel();drawWinding();
+});
+$("windScan").addEventListener("click",()=>{
+  if(windScanTimer){stopFrequencyScan();return}
+  stopWindingPlayback();windM=WIND_N;windK=0;buildWindingModel();drawWinding();
+  $("windScan").textContent="停止扫描";
+  windScanTimer=setInterval(()=>{
+    if(active!=="winding"||document.hidden)return;
+    windK=windK>=HALF?0:windK+1;
+    buildWindingModel();drawWinding();
+  },140);
+});
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden&&windRAF){cancelAnimationFrame(windRAF);windRAF=0;windLastTime=0}
+  else if(!document.hidden&&windPlaying&&active==="winding"&&!windRAF)windRAF=requestAnimationFrame(animateWinding);
+});
+// 3D frequency columns with InstancedMesh.
+let freqScene=null,freqPulse=true,freqTime=0,freqInitializing=false;
+async function initFrequency3D(){
+  if(freqScene||freqInitializing)return;
+  freqInitializing=true;
+  const T=await loadThree();
+  if(!T){freqInitializing=false;return}
+  freqScene=createScene("frequency3d",17);
+  if(!freqScene){freqInitializing=false;return}
+  const{scene}=freqScene,freqBins=48,timeBins=18,total=freqBins*timeBins;
+  const geometry=new T.BoxGeometry(.14,1,.19);
+  const material=new T.MeshStandardMaterial({color:0x1a9eaa,roughness:.58,metalness:.03});
+  const mesh=new T.InstancedMesh(geometry,material,total);
+  scene.add(mesh);
+  const dummy=new T.Object3D(),colors=[new T.Color("#6558df"),new T.Color("#1a9eaa"),new T.Color("#e78a5f")];
+  for(let t=0;t<timeBins;t++)for(let k=0;k<freqBins;k++){
+    const id=t*freqBins+k;
+    dummy.position.set((k-freqBins/2)*.22,-2,(t-(timeBins-1)/2)*.26);
+    dummy.scale.set(1,.04,1);dummy.updateMatrix();mesh.setMatrixAt(id,dummy.matrix);mesh.setColorAt(id,colors[k%3]);
+  }
+  mesh.instanceMatrix.needsUpdate=true;
+
+  // Three explicit axes: X = frequency bin, Y = amplitude, Z = time slice.
+  // The bars start at y=-2, so all three axes share that baseline.
+  const axisOrigin=new T.Vector3(-5.55,-2,2.55);
+  const axisMat=(color)=>new T.LineBasicMaterial({color,transparent:true,opacity:.9});
+  const addLine=(points,color,width=1)=>{
+    const line=new T.Line(new T.BufferGeometry().setFromPoints(points),axisMat(color));
+    scene.add(line);return line;
+  };
+  const addArrow=(direction,origin,length,color)=>{
+    const arrow=new T.ArrowHelper(direction.clone().normalize(),origin,length,color,.22,.11);
+    scene.add(arrow);return arrow;
+  };
+  const axisLabels=[];
+  const makeText=(text,width,color="#657188",fontSize=64,pixelHeight=22)=>{
+    const canvas=document.createElement("canvas");canvas.width=1024;canvas.height=256;
+    const c=canvas.getContext("2d");c.clearRect(0,0,1024,256);
+    c.font="650 "+fontSize+"px system-ui, 'Microsoft YaHei', sans-serif";
+    c.textAlign="center";c.textBaseline="middle";c.fillStyle=color;c.fillText(text,512,128);
+    const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
+    const sprite=new T.Sprite(new T.SpriteMaterial({map:texture,transparent:true,depthTest:false,depthWrite:false,fog:false}));
+    sprite.userData.screenHeightPx=pixelHeight;
+    axisLabels.push(sprite);scene.add(sprite);return sprite;
+  };
+  const x0=-5.55,x1=5.55,z0=-2.5,z1=2.55,y0=-2,y1=1.35;
+  const axisColor="#758198";
+  addArrow(new T.Vector3(1,0,0),new T.Vector3(x0,y0,z1),x1-x0,axisColor);
+  addArrow(new T.Vector3(0,1,0),new T.Vector3(x0,y0,z1),y1-y0,axisColor);
+  addArrow(new T.Vector3(0,0,1),new T.Vector3(x0,y0,z0),z1-z0,axisColor);
+
+  // Frequency ticks: indices 0, 12, 24, 36, 47.
+  for(const k of[0,12,24,36,47]){
+    const x=(k-freqBins/2)*.22;
+    addLine([new T.Vector3(x,y0,z1),new T.Vector3(x,y0+.12,z1)],axisColor);
+    const label=makeText(String(k),.42,"#667187",64,22);
+    label.position.set(x,y0-.18,z1+.04);
+  }
+  // Amplitude ticks: the vertical dimension is the bar height above its common baseline.
+  for(const a of[0,1,2,3]){
+    const y=y0+a;
+    addLine([new T.Vector3(x0,y,z1),new T.Vector3(x0+.13,y,z1)],axisColor);
+    const label=makeText(String(a),.38,"#667187",64,22);
+    label.position.set(x0-.22,y,z1+.02);
+  }
+  // Time ticks: the 18 slices run along the Z axis.
+  for(const t of[0,4,8,12,17]){
+    const z=(t-(timeBins-1)/2)*.26;
+    addLine([new T.Vector3(x0,y0,z),new T.Vector3(x0+.13,y0,z)],axisColor);
+    const label=makeText(String(t),.4,"#667187",64,22);
+    label.position.set(x0-.22,y0-.17,z);
+  }
+  const frequencyLabel=makeText("频率 k",1.15,"#46536b",82,34);
+  frequencyLabel.position.set(5.45,-2.18,2.65);
+  const amplitudeLabel=makeText("幅度 A",1.15,"#46536b",82,34);
+  amplitudeLabel.position.set(-5.82,1.55,2.58);
+  const timeLabel=makeText("时间 t",1.1,"#46536b",82,34);
+  timeLabel.position.set(-5.72,-2.2,2.95);
+
+  const scanPlane=new T.Mesh(new T.PlaneGeometry(4.6,3.4),new T.MeshBasicMaterial({color:0xe78a5f,transparent:true,opacity:.11,side:T.DoubleSide,depthWrite:false}));
+  scanPlane.rotation.y=Math.PI/2;scanPlane.position.y=-.2;scene.add(scanPlane);
+  freqScene.mesh=mesh;freqScene.scanPlane=scanPlane;
+  const updateAxisLabelSize=()=>{
+    const viewHeight=Math.max(1,$("frequency3d").clientHeight);
+    const tanHalfFov=Math.tan(T.MathUtils.degToRad(freqScene.camera.fov*.5));
+    for(const label of axisLabels){
+      const distance=freqScene.camera.position.distanceTo(label.position);
+      const worldHeight=2*distance*tanHalfFov*(label.userData.screenHeightPx/viewHeight);
+      // Sprites billboard toward the camera; this compensates perspective so glyph height stays constant in CSS pixels.
+      label.scale.set(worldHeight*4,worldHeight,1);
+    }
+  };
+  freqScene.setUpdate((now)=>{
+    updateAxisLabelSize();
+    freqTime=now*.001*Number($("freqMotion").value);
+    const mode=$("freqPreset").value,scan=Math.floor(freqTime*3)%freqBins;
+    scanPlane.position.x=(scan-freqBins/2)*.22;
+    for(let t=0;t<timeBins;t++){
+      const timeOffset=(t-(timeBins-1)/2)*.16;
+      for(let k=0;k<freqBins;k++){
+        let h=.035;
+        if(mode==="double")h+=Math.exp(-((k-8)**2)/5)*(1.9+.22*Math.sin(freqTime*1.4+t*.24))+Math.exp(-((k-23)**2)/9)*(1.45+.18*Math.cos(freqTime+t*.19));
+        else if(mode==="comb")h+=k%4===0?2.25/(1+k*.025):.025;
+        else if(mode==="noise")h+=.2+Math.abs(Math.sin(k*12.31+t*2.37)*Math.cos(k*3.71-t*.91))*.95;
+        else if(mode==="sweep"){const center=((freqTime*2.1-timeOffset*5)%freqBins+freqBins)%freqBins;h+=2.35*Math.exp(-((k-center)**2)/7)}
+        else if(mode==="jump"){const step=(Math.floor(freqTime*1.6+t*.19)%4),center=5+step*12;h+=2.4*Math.exp(-((k-center)**2)/3.2)}
+        if(freqPulse)h*=.96+.04*Math.sin(freqTime*3+k*.16+t*.21);
+        const id=t*freqBins+k;
+        dummy.position.set((k-freqBins/2)*.22,-2+h/2,(t-(timeBins-1)/2)*.26);
+        dummy.scale.set(1,Math.max(.035,h),1);dummy.updateMatrix();mesh.setMatrixAt(id,dummy.matrix);
+      }
+    }
+    mesh.instanceMatrix.needsUpdate=true;
+  });
+  $("freq3dStatus").textContent="X: FREQUENCY · Y: AMPLITUDE · Z: TIME";
+  freqInitializing=false;
+}
+$("freqMotion").addEventListener("input",()=>$("freqMotionV").textContent=Number($("freqMotion").value).toFixed(1));$("freqPreset").addEventListener("change",()=>{if(freqScene)scenes.frequency3d?.start()});$("freqPulse").addEventListener("click",()=>{freqPulse=!freqPulse;$("freqPulse").textContent="脉冲效果："+(freqPulse?"开":"关")});
+
+// Fourier drawing / epicycles.
+function shapePoint(type,t){if(type==="heart"){return{x:16*Math.sin(t)**3/18,y:(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/18}}if(type==="star"){const r= t%(TAU/10)<TAU/20?1:.43;return{x:r*Math.cos(t),y:r*Math.sin(t)}}if(type==="butterfly"){const r=Math.exp(Math.cos(t))-2*Math.cos(4*t)+Math.sin(t/12)**5;return{x:Math.sin(t)*r/3.2,y:Math.cos(t)*r/3.2}}const r=.55+.38*Math.cos(6*t);return{x:r*Math.cos(t),y:r*Math.sin(t)}}
+function makeShapeCoefficients(type){const n=256,raw=Array.from({length:n},(_,i)=>shapePoint(type,i/n*TAU));let radius=0;for(const p of raw)radius=Math.max(radius,Math.hypot(p.x,p.y));const z=raw.map(p=>({x:p.x/Math.max(radius,.001)*.9,y:p.y/Math.max(radius,.001)*.9})),out=[];for(let k=0;k<n;k++){let re=0,im=0;for(let j=0;j<n;j++){const a=TAU*k*j/n,px=z[j].x,py=z[j].y;re+=(px*Math.cos(a)+py*Math.sin(a))/n;im+=(py*Math.cos(a)-px*Math.sin(a))/n}out.push({re,im,f:k<=n/2?k:k-n,mag:Math.hypot(re,im),phase:Math.atan2(im,re)})}out.sort((a,b)=>b.mag-a.mag);return out}
+function drawEpicycles(){const canvas=$("epicycleCanvas"),{ctx,w,h}=fit(canvas),cx=w/2,cy=h/2,R=Math.min(w,h)*.34;ctx.clearRect(0,0,w,h);ctx.strokeStyle="#edf0f5";ctx.beginPath();ctx.moveTo(cx,12);ctx.lineTo(cx,h-12);ctx.moveTo(12,cy);ctx.lineTo(w-12,cy);ctx.stroke();const terms=epicycle.terms,coeff=epicycle.coeff.slice(0,terms),time=epicycle.time;let x=cx,y=cy;const vectors=[];for(const c of coeff){const a=TAU*c.f*time+c.phase,rad=c.mag*R*1.4,nx=x+rad*Math.cos(a),ny=y-rad*Math.sin(a);vectors.push({x,y,nx,ny,rad});x=nx;y=ny}ctx.lineWidth=1;for(let i=0;i<vectors.length;i++){const v=vectors[i];ctx.strokeStyle=i===0?"#c9c4f8":"#e5e2fa";ctx.beginPath();ctx.arc(v.x,v.y,v.rad,0,TAU);ctx.stroke();ctx.strokeStyle=i%2?C.cyan:C.purple;ctx.lineWidth=i<3?1.8:1.1;ctx.beginPath();ctx.moveTo(v.x,v.y);ctx.lineTo(v.nx,v.ny);ctx.stroke()}const traceN=420,pointAt=t=>coeff.reduce((sum,c)=>{const a=TAU*c.f*t+c.phase;return{x:sum.x+c.mag*Math.cos(a),y:sum.y-c.mag*Math.sin(a)}},{x:0,y:0});ctx.setLineDash([3,4]);ctx.beginPath();for(let i=0;i<=traceN;i++){const p=pointAt(i/traceN),xx=cx+p.x*R*1.4,yy=cy+p.y*R*1.4;if(i===0)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy)}ctx.strokeStyle="#e4e7ee";ctx.lineWidth=1;ctx.stroke();ctx.setLineDash([]);const last=Math.floor(time*traceN);if(last>0){ctx.beginPath();for(let i=0;i<=last;i++){const p=pointAt(i/traceN),xx=cx+p.x*R*1.4,yy=cy+p.y*R*1.4;if(i===0)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy)}ctx.strokeStyle=C.purple;ctx.lineWidth=2.2;ctx.stroke()}ctx.fillStyle=C.orange;ctx.beginPath();ctx.arc(x,y,3.5,0,TAU);ctx.fill();ctx.fillStyle="#8e97a8";ctx.font="9px system-ui";ctx.fillText("t = "+time.toFixed(3),12,h-12);$("circleCount").textContent=terms;$("circlePhase").textContent=time.toFixed(2)}
+function animateEpicycles(){if(active==="drawing"&&epicycle.playing){epicycle.time=(epicycle.time+.0018)%1;drawEpicycles()}requestAnimationFrame(animateEpicycles)}
+function resetShape(type){epicycle.shape=type;epicycle.coeff=makeShapeCoefficients(type);epicycle.time=0;document.querySelectorAll("#shapeButtons button").forEach(b=>b.classList.toggle("active",b.dataset.shape===type));drawEpicycles()}
+$("shapeButtons").addEventListener("click",e=>{const b=e.target.closest("button[data-shape]");if(b)resetShape(b.dataset.shape)});$("circleTerms").addEventListener("input",()=>{epicycle.terms=Number($("circleTerms").value);$("circleTermsV").textContent=epicycle.terms;drawEpicycles()});$("circlePlay").addEventListener("click",()=>{epicycle.playing=!epicycle.playing;$("circlePlay").textContent=epicycle.playing?"暂停":"继续"});
+
+// Frequency-domain filter with real-valued DFT and Web Audio playback.
+const original=Array.from({length:N},(_,i)=>.68*Math.sin(TAU*3*i/N)+.45*Math.sin(TAU*9*i/N)+.27*Math.sin(TAU*23*i/N)+.15*Math.sin(TAU*37*i/N));
+function filteredData(){const s=dftReal(original),cut=Number($("filterCut").value),out={re:new Float64Array(N),im:new Float64Array(N)};for(let k=0;k<N;k++){const f=Math.min(k,N-k),keep=filterMode==="low"?f<=cut:f>=cut;if(keep){out.re[k]=s.re[k];out.im[k]=s.im[k]}}return{raw:s,processed:out,wave:idft(out),cut}}
+function drawFilter(){const d=filteredData(),a=ampSpectrum(d.raw),b=ampSpectrum(d.processed);$("filterCutV").textContent=d.cut;$("filterModeLabel").textContent=filterMode==="low"?"LOW-PASS":"HIGH-PASS";spectrum($("filterSpectrum"),a);spectrum($("filteredSpectrum"),b);chart($("filterWave"),[{data:original,color:"#b6becb",width:1.5},{data:d.wave,color:C.purple,width:2.2}],-1.5,1.5)}
+$("filterMode").addEventListener("click",e=>{const b=e.target.closest("button[data-mode]");if(!b)return;filterMode=b.dataset.mode;document.querySelectorAll("#filterMode button").forEach(x=>x.classList.toggle("active",x===b));drawFilter()});$("filterCut").addEventListener("input",drawFilter);
+async function stopAudio(){const source=audioNode,context=audioContext;audioNode=null;audioContext=null;if(source){try{source.stop()}catch(e){}try{source.disconnect()}catch(e){}}if(context){try{await context.close()}catch(e){}}}
+async function playAudio(data){await stopAudio();const AC=window.AudioContext||window.webkitAudioContext;if(!AC){alert("当前浏览器不支持 Web Audio。");return}audioContext=new AC();const rate=audioContext.sampleRate,duration=2.4,length=Math.floor(rate*duration),buffer=audioContext.createBuffer(1,length,rate),channel=buffer.getChannelData(0),peak=Math.max(.001,...original.map(Math.abs)),baseFrequency=110,fadeLength=Math.floor(rate*.018);for(let i=0;i<length;i++){const phase=(i*baseFrequency/rate)%1,pos=phase*data.length,index=Math.floor(pos),mix=pos-index,a=data[index%data.length],b=data[(index+1)%data.length],fade=Math.min(1,i/Math.max(1,fadeLength),(length-1-i)/Math.max(1,fadeLength));channel[i]=(a+(b-a)*mix)/peak*.72*Math.max(0,fade)}const source=audioContext.createBufferSource();audioNode=source;source.buffer=buffer;source.connect(audioContext.destination);source.onended=()=>{if(audioNode===source){try{source.disconnect()}catch(e){}audioNode=null}};await audioContext.resume();source.start()}
+$("playOriginal").addEventListener("click",()=>playAudio(original));$("playFiltered").addEventListener("click",()=>playAudio(filteredData().wave));$("stopAudio").addEventListener("click",stopAudio);
+window.addEventListener("resize",()=>{if(active==="synthesis")drawSynthesis();if(active==="winding")drawWinding();if(active==="drawing")drawEpicycles();if(active==="filter")drawFilter()});
+drawSynthesis();drawWinding();drawFilter();epicycle.coeff=makeShapeCoefficients("heart");animateEpicycles();
+const sceneObserver=new IntersectionObserver(entries=>{for(const entry of entries){const id=entry.target.id;if(!entry.isIntersecting){scenes[id]?.stop();continue}if(id==="wave3d"&&active==="wave"){if(waveScene)scenes[id]?.start();else initWave3D()}if(id==="frequency3d"&&active==="frequency"){if(freqScene)scenes[id]?.start();else initFrequency3D()}}},{threshold:.05});["wave3d","frequency3d"].forEach(id=>sceneObserver.observe($(id)));
+})();
+</script>
+</body>
+</html>
