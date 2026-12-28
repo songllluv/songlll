@@ -12,17 +12,19 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: 20px;
-    padding: 16px 2px;
+    margin: 8px -12px;
+    padding: 16px 12px;
     border-bottom: 1px solid var(--line);
-}
-
-.series-item:first-child {
-    padding-top: 0;
+    border-radius: var(--radius-md);
+    transition: background-color 0.15s ease;
 }
 
 .series-item:last-child {
-    padding-bottom: 0;
     border-bottom: 0;
+}
+
+.series-item:has(a:hover) {
+    background: rgb(68 112 255 / 0.05);
 }
 
 .series-main {
@@ -31,31 +33,47 @@
 
 .series-main h2 {
     margin: 0;
-    font-size: 1.08rem;
+    font-size: 1.0625rem;
+    letter-spacing: -0.01em;
 }
 
 .series-main h2 a {
     color: var(--text);
+    background-image: none;
     text-decoration: none;
+    transition: color 0.15s ease;
 }
 
 .series-main h2 a:hover {
-    color: var(--accent);
+    color: var(--primary-strong);
 }
 
 .series-main p {
-    margin: 5px 0 0;
+    margin: 4px 0 0;
     color: var(--text-muted);
-    font-size: 14px;
+    font-size: 0.875rem;
 }
 
 .series-meta {
     display: flex;
     flex: 0 0 auto;
     flex-wrap: wrap;
-    gap: 8px 14px;
+    gap: 6px 8px;
     color: var(--text-muted);
-    font-size: 13px;
+    font-size: 0.8125rem;
+}
+
+.series-meta span {
+    padding: 3px 11px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-soft);
+    line-height: 1.5;
+}
+
+.series-meta span:first-child {
+    color: var(--primary-strong);
+    background: rgb(68 112 255 / 0.08);
+    font-weight: 600;
 }
 
 .series-intro .series-meta {
@@ -78,12 +96,23 @@
     display: flex;
     align-items: baseline;
     gap: 14px;
-    padding: 12px 2px;
+    margin: 2px -12px;
+    padding: 12px 12px;
     border-bottom: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    transition: background-color 0.15s ease;
 }
 
 .series-chapter-list li:last-child {
     border-bottom: 0;
+}
+
+.series-chapter-list li:has(a:hover) {
+    background: rgb(68 112 255 / 0.05);
+}
+
+.series-chapter-list li:has(a:active) {
+    background: rgb(68 112 255 / 0.11);
 }
 
 .series-chapter-number {
@@ -95,13 +124,15 @@
 
 .series-chapter-list a {
     color: var(--text);
-    font-weight: 560;
+    background-image: none;
+    font-weight: 600;
     text-decoration: none;
+    transition: color 0.15s ease;
 }
 
 .series-chapter-list a:hover,
 .series-back-link:hover {
-    color: var(--accent);
+    color: var(--primary-strong);
 }
 
 .series-article-context {
