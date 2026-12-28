@@ -495,7 +495,7 @@ select {
     margin-top: 0;
 }
 
-/* 列表行：整行都是命中区域，按下即有反馈 */
+/* 列表行：悬停/按下时整行作为一块表面反馈；标题与附属信息之间留出明确间距 */
 .link-list {
     display: block;
     padding: 0;
@@ -504,37 +504,49 @@ select {
 }
 
 .link-list li {
+    position: relative;
     min-width: 0;
-    margin: 0;
-    padding: 0;
+    margin: 0 -12px;
+    padding: 15px 12px;
     border-bottom: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    transition: background-color 0.15s ease;
 }
 
 .link-list li:last-child {
     border-bottom: 0;
 }
 
+.link-list li:has(a:hover) {
+    background-color: rgb(68 112 255 / 0.05);
+}
+
+.link-list li:has(a:active) {
+    background-color: rgb(68 112 255 / 0.11);
+}
+
 .link-list li > a {
     display: block;
-    margin: 0 -12px;
-    padding: 14px 12px;
-    border-radius: var(--radius-md);
+    margin: -4px 0;
+    padding: 4px 0;
     color: var(--text);
-    background-color: transparent;
     background-image: none;
     font-weight: 600;
     line-height: 1.5;
-    transition: background-color 0.15s ease, color 0.15s ease;
+    transition: color 0.15s ease;
 }
 
-.link-list li > a:hover {
-    color: var(--primary-strong);
-    background-color: rgb(68 112 255 / 0.06);
+/* 附属信息里没有别的链接时：伪元素把整行都变成点击区域 */
+.link-list li:not(:has(> span a)) > a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-md);
 }
 
+.link-list li > a:hover,
 .link-list li > a:active {
     color: var(--primary-strong);
-    background-color: rgb(68 112 255 / 0.13);
 }
 
 body > .card:not(.markdown-document) {
@@ -583,8 +595,8 @@ body > h1 {
     flex-wrap: wrap;
     align-items: center;
     gap: 6px 12px;
-    margin-top: -8px;
-    padding: 0 0 14px;
+    margin-top: 8px;
+    padding: 0;
     color: var(--text-muted);
     font-size: 0.8125rem;
     line-height: 1.5;
