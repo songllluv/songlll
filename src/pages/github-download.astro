@@ -147,9 +147,11 @@ import Html from "../layouts/Html.astro";
     const status = document.querySelector<HTMLElement>("#gh-status");
     const result = document.querySelector<HTMLElement>("#gh-result");
 
-    const escapeHtml = (value: unknown) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    const escapeMap: Record<string, string> = {
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    })[char] ?? char);
+    };
+    const escapeHtml = (value: unknown) =>
+        String(value ?? "").replace(/[&<>"']/g, (char) => escapeMap[char] ?? char);
 
     function parseRepository(raw: string) {
         let value = raw.trim().replace(/^git\+/, "").replace(/^git@github\.com:/i, "https://github.com/");
@@ -189,9 +191,9 @@ import Html from "../layouts/Html.astro";
             if (response.status === 404) throw Object.assign(new Error("NOT_FOUND"), { status: 404 });
             if (response.status === 403 || response.status === 429) {
                 const remaining = response.headers.get("x-ratelimit-remaining");
-                throw new Error(remaining === "0"
+                throw Object.assign(new Error(remaining === "0"
                     ? "GitHub API 请求次数已用完，请稍后再试。"
-                    : "GitHub API 暂时拒绝了请求，可能触发了速率限制。");
+                    : "GitHub API 暂时拒绝了请求，可能触发了速率限制。"), { status: response.status });
             }
             if (response.status === 401) throw new Error("GitHub API 要求身份验证，当前无法读取该仓库。");
             throw new Error(`GitHub API 请求失败（HTTP ${response.status}）。`);
@@ -300,6 +302,11 @@ import Html from "../layouts/Html.astro";
                 <div class="gh-pages-state"><span class="gh-dot ${dot}"></span>${label}</div>
                 <a class="gh-pages-url" href="${escapeHtml(pages.html_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(pages.html_url)}</a>
                 <p class="gh-release-info">来源分支：${escapeHtml(pages.source?.branch || "未知")} · 路径：${escapeHtml(pages.source?.path || "/")}</p>
+            </section>`;
+        } else if ((pagesError as any)?.status && (pagesError as any).status !== 404) {
+            pagesSection = `<section class="card gh-panel"><div class="gh-panel-heading"><h2>GitHub Pages</h2></div>
+                <div class="gh-pages-state"><span class="gh-dot warn"></span>Pages 状态暂时无法读取</div>
+                <p class="gh-empty">GitHub API 未允许读取 Pages 配置，因此不能据此判断是否部署。可以直接打开仓库检查设置。</p>
             </section>`;
         } else if (repo.has_pages || pagesUrl) {
             pagesSection = `<section class="card gh-panel"><div class="gh-panel-heading"><h2>GitHub Pages</h2></div>
