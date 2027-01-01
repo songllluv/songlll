@@ -1,0 +1,384 @@
+---
+import Html from "../layouts/Html.astro";
+---
+
+<Html title="GitHub 下载站 · Songlll">
+    <main class="listing-page gh-page">
+        <header class="page-intro gh-intro">
+            <p class="gh-kicker">GITHUB RELEASE FINDER</p>
+            <h1>GitHub 下载站</h1>
+            <p>输入仓库地址，自动查找最新 Release、下载附件与 Pages 部署信息。</p>
+        </header>
+
+        <section class="card gh-search-card" aria-label="GitHub 仓库解析">
+            <form id="repo-form" class="gh-form">
+                <label for="repo-input">GitHub 项目</label>
+                <div class="gh-input-row">
+                    <input
+                        id="repo-input"
+                        name="repo"
+                        type="text"
+                        placeholder="owner/repo 或 https://github.com/owner/repo"
+                        autocomplete="url"
+                        spellcheck="false"
+                        required
+                    />
+                    <button id="parse-button" type="submit">解析项目</button>
+                </div>
+                <p class="gh-hint">支持仓库主页、Release 页面、Tag 页面、带 .git 的地址，以及 owner/repo 格式。</p>
+                <div class="gh-examples">
+                    <button type="button" data-example="https://github.com/songllluv/ClassroomX">示例：ClassroomX</button>
+                    <button type="button" data-example="https://github.com/songllluv/RuiC-MusicDock/releases">示例：RuiC-MusicDock</button>
+                </div>
+            </form>
+        </section>
+
+        <p id="gh-status" class="gh-status" role="status" aria-live="polite">输入一个公开 GitHub 仓库地址开始解析。</p>
+        <section id="gh-result" class="gh-result" hidden aria-live="polite"></section>
+
+        <footer class="gh-footnote">
+            <p>数据来自 GitHub REST API。公开仓库无需 Token；未登录请求受 GitHub API 公共速率限制。</p>
+            <p>下载镜像使用 ghproxy.net。镜像不可用时，可使用旁边的 GitHub 原始链接。</p>
+        </footer>
+    </main>
+</Html>
+
+<style>
+    .gh-page { max-width: 920px; }
+    .gh-intro { margin-bottom: 1.4rem; }
+    .gh-kicker { margin: 0 0 .55rem; color: #6476b9; font-size: .76rem; font-weight: 750; letter-spacing: .13em; }
+    .gh-intro h1 { margin-bottom: .65rem; }
+    .gh-intro > p:last-child { max-width: 660px; }
+    .gh-search-card { padding: clamp(1rem, 3vw, 1.5rem); }
+    .gh-form label { display: block; margin-bottom: .55rem; font-weight: 700; }
+    .gh-input-row { display: flex; gap: .65rem; }
+    .gh-input-row input {
+        min-width: 0; flex: 1; padding: .85rem 1rem; border: 1px solid var(--border, #dce1ef);
+        border-radius: 12px; background: var(--surface, #fff); color: inherit; font: inherit;
+    }
+    .gh-input-row input:focus { outline: 2px solid #7189ef; outline-offset: 2px; }
+    .gh-input-row button, .gh-action {
+        border: 0; border-radius: 12px; padding: .8rem 1.1rem; background: #526fe5; color: white;
+        font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex;
+        align-items: center; justify-content: center; gap: .35rem;
+    }
+    .gh-input-row button:disabled { opacity: .6; cursor: wait; }
+    .gh-hint { margin: .65rem 0 0; color: var(--muted, #737b90); font-size: .86rem; }
+    .gh-examples { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .9rem; }
+    .gh-examples button {
+        border: 1px solid var(--border, #dce1ef); border-radius: 999px; padding: .35rem .7rem;
+        background: transparent; color: inherit; font: inherit; font-size: .8rem; cursor: pointer;
+    }
+    .gh-status { margin: 1rem 0; color: var(--muted, #737b90); font-size: .9rem; }
+    .gh-status[data-kind="error"] { color: #c44747; }
+    .gh-status[data-kind="success"] { color: #27845a; }
+    .gh-result { display: grid; gap: 1rem; }
+    .gh-panel { min-width: 0; padding: clamp(1rem, 3vw, 1.35rem); }
+    .gh-repo-head { display: flex; gap: 1rem; align-items: flex-start; }
+    .gh-avatar { width: 52px; height: 52px; border-radius: 14px; flex: none; }
+    .gh-repo-title { min-width: 0; flex: 1; }
+    .gh-repo-title h2 { margin: 0 0 .3rem; overflow-wrap: anywhere; font-size: 1.3rem; }
+    .gh-repo-title p { margin: 0; color: var(--muted, #737b90); }
+    .gh-meta { display: flex; flex-wrap: wrap; gap: .45rem .9rem; margin-top: .8rem; color: var(--muted, #737b90); font-size: .82rem; }
+    .gh-panel-heading { display: flex; justify-content: space-between; align-items: baseline; gap: .8rem; margin-bottom: .8rem; }
+    .gh-panel-heading h2 { margin: 0; font-size: 1.05rem; }
+    .gh-panel-heading a, .gh-inline-link { color: var(--link, #526fe5); font-size: .86rem; text-decoration: none; }
+    .gh-release-version { margin: .1rem 0 .35rem; font-size: 1.5rem; overflow-wrap: anywhere; }
+    .gh-release-info { color: var(--muted, #737b90); font-size: .83rem; }
+    .gh-release-notes {
+        margin: .9rem 0 0; padding: .85rem; border-radius: 10px; background: var(--soft, #f5f6fb);
+        white-space: pre-wrap; overflow-wrap: anywhere; max-height: 240px; overflow: auto;
+        font: inherit; font-size: .86rem; line-height: 1.6;
+    }
+    .gh-asset-list { display: grid; gap: .65rem; margin: 0; padding: 0; list-style: none; }
+    .gh-asset {
+        display: flex; align-items: center; justify-content: space-between; gap: .8rem;
+        padding: .75rem 0; border-bottom: 1px solid var(--border, #e6e9f1);
+    }
+    .gh-asset:last-child { border-bottom: 0; padding-bottom: 0; }
+    .gh-asset-main { min-width: 0; }
+    .gh-asset-name { display: block; overflow-wrap: anywhere; font-weight: 650; }
+    .gh-asset-meta { display: block; margin-top: .2rem; color: var(--muted, #737b90); font-size: .78rem; }
+    .gh-asset-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .45rem; flex: none; }
+    .gh-asset-actions a { font-size: .8rem; text-decoration: none; color: var(--link, #526fe5); }
+    .gh-asset-actions a:first-child { font-weight: 700; }
+    .gh-empty { color: var(--muted, #737b90); font-size: .9rem; }
+    .gh-pages-state { display: flex; align-items: center; gap: .55rem; font-weight: 700; }
+    .gh-dot { width: .55rem; height: .55rem; border-radius: 50%; background: #9aa1b2; flex: none; }
+    .gh-dot.ok { background: #32a36b; }
+    .gh-dot.warn { background: #d39a36; }
+    .gh-pages-url { display: inline-block; margin-top: .6rem; overflow-wrap: anywhere; }
+    .gh-download-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+    .gh-download-tile { min-width: 0; padding: .8rem; border: 1px solid var(--border, #e6e9f1); border-radius: 11px; }
+    .gh-download-tile strong { display: block; margin-bottom: .4rem; font-size: .9rem; }
+    .gh-download-tile a { color: var(--link, #526fe5); font-size: .82rem; text-decoration: none; }
+    .gh-footnote { margin-top: 1.4rem; color: var(--muted, #737b90); font-size: .78rem; line-height: 1.6; }
+    .gh-footnote p { margin: .25rem 0; }
+    @media (max-width: 560px) {
+        .gh-input-row { flex-direction: column; }
+        .gh-input-row button { width: 100%; }
+        .gh-download-grid { grid-template-columns: 1fr; }
+        .gh-asset { align-items: flex-start; flex-direction: column; }
+        .gh-asset-actions { justify-content: flex-start; }
+    }
+</style>
+
+<script>
+    type Repo = {
+        full_name: string; name: string; description: string | null; html_url: string;
+        stargazers_count: number; forks_count: number; default_branch: string;
+        language: string | null; license: { spdx_id?: string } | null;
+        updated_at: string; owner: { login: string; avatar_url: string };
+        homepage: string | null; has_pages: boolean;
+    };
+    type ReleaseAsset = {
+        name: string; size: number; download_count: number; browser_download_url: string;
+        content_type: string;
+    };
+    type Release = {
+        tag_name: string; name: string | null; html_url: string; body: string | null;
+        published_at: string | null; draft: boolean; prerelease: boolean;
+        assets: ReleaseAsset[];
+    };
+
+    const form = document.querySelector<HTMLFormElement>("#repo-form");
+    const input = document.querySelector<HTMLInputElement>("#repo-input");
+    const button = document.querySelector<HTMLButtonElement>("#parse-button");
+    const status = document.querySelector<HTMLElement>("#gh-status");
+    const result = document.querySelector<HTMLElement>("#gh-result");
+
+    const escapeHtml = (value: unknown) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char] ?? char);
+
+    function parseRepository(raw: string) {
+        const value = raw.trim().replace(/^git@github\.com:/i, "https://github.com/");
+        if (!value) throw new Error("请输入 GitHub 仓库地址。");
+        let owner = "";
+        let repo = "";
+        if (/^[\w.-]+\/[\w.-]+$/.test(value)) {
+            [owner, repo] = value.split("/");
+        } else {
+            let url: URL;
+            try { url = new URL(/^https?:\/\//i.test(value) ? value : `https://${value}`); }
+            catch { throw new Error("无法识别这个地址。请使用 owner/repo 或 GitHub 仓库链接。"); }
+            if (!/(^|\.)github\.com$/i.test(url.hostname)) {
+                throw new Error("目前只支持 github.com 上的公开仓库。");
+            }
+            const parts = url.pathname.split("/").filter(Boolean);
+            if (parts.length < 2) throw new Error("地址中没有找到 owner/repo。");
+            owner = parts[0];
+            repo = parts[1].replace(/\.git$/i, "");
+        }
+        if (!/^[\w.-]+$/.test(owner) || !/^[\w.-]+$/.test(repo)) {
+            throw new Error("仓库名称格式不正确。");
+        }
+        return { owner, repo };
+    }
+
+    async function api<T>(url: string): Promise<T> {
+        const response = await fetch(url, {
+            headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" }
+        });
+        if (!response.ok) {
+            if (response.status === 404) throw Object.assign(new Error("NOT_FOUND"), { status: 404 });
+            if (response.status === 403 || response.status === 429) {
+                const remaining = response.headers.get("x-ratelimit-remaining");
+                throw new Error(remaining === "0"
+                    ? "GitHub API 请求次数已用完，请稍后再试。"
+                    : "GitHub API 暂时拒绝了请求，可能触发了速率限制。");
+            }
+            if (response.status === 401) throw new Error("GitHub API 要求身份验证，当前无法读取该仓库。");
+            throw new Error(`GitHub API 请求失败（HTTP ${response.status}）。`);
+        }
+        return response.json() as Promise<T>;
+    }
+
+    const dateText = (value?: string | null) => value
+        ? new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value))
+        : "时间未知";
+    const sizeText = (bytes: number) => {
+        if (!bytes) return "0 B";
+        const units = ["B", "KB", "MB", "GB"];
+        const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+        return `${(bytes / 1024 ** index).toFixed(index ? 1 : 0)} ${units[index]}`;
+    };
+    const mirrorUrl = (url: string) => `https://ghproxy.net/${url}`;
+
+    function downloadLinks(url: string) {
+        return `<span class="gh-asset-actions">
+            <a href="${escapeHtml(mirrorUrl(url))}" target="_blank" rel="noopener noreferrer">镜像下载</a>
+            <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">原始链接</a>
+        </span>`;
+    }
+
+    async function parseProject(raw: string) {
+        const { owner, repo } = parseRepository(raw);
+        const base = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+        const [repository, releaseResult, pagesResult, deploymentsResult] = await Promise.all([
+            api<Repo>(base),
+            api<Release>(`${base}/releases/latest`).then(value => ({ value, error: null as unknown }))
+                .catch(error => ({ value: null, error })),
+            api<any>(`${base}/pages`).then(value => ({ value, error: null as unknown }))
+                .catch(error => ({ value: null, error })),
+            api<any[]>(`${base}/deployments?environment=github-pages&per_page=1`)
+                .then(value => ({ value, error: null as unknown }))
+                .catch(error => ({ value: null, error }))
+        ]);
+
+        let deploymentStatus: any = null;
+        if (deploymentsResult.value?.[0]?.statuses_url) {
+            try {
+                const statuses = await api<any[]>(deploymentsResult.value[0].statuses_url);
+                deploymentStatus = statuses[0] ?? null;
+            } catch { /* 部署状态接口可能不可访问，不能据此判定站点不可用 */ }
+        }
+
+        renderResult(repository, releaseResult.value, releaseResult.error, pagesResult.value,
+            pagesResult.error, deploymentStatus);
+    }
+
+    function renderResult(
+        repo: Repo, release: Release | null, releaseError: unknown,
+        pages: any, pagesError: unknown, deploymentStatus: any
+    ) {
+        const latestRelease = release && !release.draft ? release : null;
+        const ownerLink = `https://github.com/${repo.owner.login}`;
+        const repoLink = repo.html_url;
+        const sourceRef = latestRelease?.tag_name || repo.default_branch;
+        const zipUrl = `${repoLink}/archive/refs/${latestRelease ? "tags" : "heads"}/${encodeURIComponent(sourceRef)}.zip`;
+        const tarUrl = `${repoLink}/archive/refs/${latestRelease ? "tags" : "heads"}/${encodeURIComponent(sourceRef)}.tar.gz`;
+
+        let releaseSection = "";
+        if (latestRelease) {
+            const assets = latestRelease.assets ?? [];
+            const assetRows = assets.length
+                ? assets.map(asset => `<li class="gh-asset">
+                    <div class="gh-asset-main">
+                        <span class="gh-asset-name">${escapeHtml(asset.name)}</span>
+                        <span class="gh-asset-meta">${sizeText(asset.size)} · 下载 ${asset.download_count.toLocaleString("zh-CN")} 次</span>
+                    </div>
+                    ${downloadLinks(asset.browser_download_url)}
+                </li>`).join("")
+                : '<li class="gh-empty">这个 Release 没有单独上传附件，可下载下方源码压缩包。</li>';
+            releaseSection = `<section class="card gh-panel">
+                <div class="gh-panel-heading"><h2>最新 Release</h2><a href="${escapeHtml(latestRelease.html_url)}" target="_blank" rel="noopener noreferrer">查看 GitHub Release ↗</a></div>
+                <h3 class="gh-release-version">${escapeHtml(latestRelease.name || latestRelease.tag_name)}</h3>
+                <div class="gh-release-info">
+                    <strong>${escapeHtml(latestRelease.tag_name)}</strong>
+                    · ${dateText(latestRelease.published_at)}
+                    ${latestRelease.prerelease ? " · 预发布版本" : ""}
+                </div>
+                ${latestRelease.body ? `<pre class="gh-release-notes">${escapeHtml(latestRelease.body.slice(0, 5000))}${latestRelease.body.length > 5000 ? "\n…（内容已截断）" : ""}</pre>` : ""}
+                <h3 style="font-size:.95rem;margin:1.1rem 0 .35rem">Release 附件（${assets.length}）</h3>
+                <ul class="gh-asset-list">${assetRows}</ul>
+            </section>`;
+        } else {
+            const message = (releaseError as any)?.status === 404
+                ? "这个仓库还没有正式 Release。"
+                : "最新 Release 暂时无法读取。";
+            releaseSection = `<section class="card gh-panel"><div class="gh-panel-heading"><h2>最新 Release</h2></div><p class="gh-empty">${message} 可以直接下载默认分支源码。</p></section>`;
+        }
+
+        let pagesSection = "";
+        const pagesUrl = pages?.html_url || (repo.has_pages
+            ? `https://${repo.owner.login}.github.io/${repo.name}/`
+            : "");
+        if (pages?.html_url) {
+            const state = deploymentStatus?.state || pages.status || "";
+            const success = state === "success" || state === "built";
+            const failed = state === "failure" || state === "error";
+            const label = success ? "已部署" : failed ? "部署失败" : "已配置，部署状态未知";
+            const dot = success ? "ok" : failed ? "warn" : "";
+            pagesSection = `<section class="card gh-panel">
+                <div class="gh-panel-heading"><h2>GitHub Pages</h2><a href="${escapeHtml(pages.html_url)}" target="_blank" rel="noopener noreferrer">打开站点 ↗</a></div>
+                <div class="gh-pages-state"><span class="gh-dot ${dot}"></span>${label}</div>
+                <a class="gh-pages-url" href="${escapeHtml(pages.html_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(pages.html_url)}</a>
+                <p class="gh-release-info">来源分支：${escapeHtml(pages.source?.branch || "未知")} · 路径：${escapeHtml(pages.source?.path || "/")}</p>
+            </section>`;
+        } else if (repo.has_pages || pagesUrl) {
+            pagesSection = `<section class="card gh-panel"><div class="gh-panel-heading"><h2>GitHub Pages</h2></div>
+                <div class="gh-pages-state"><span class="gh-dot warn"></span>检测到 Pages 线索，无法确认部署状态</div>
+                <a class="gh-pages-url" href="${escapeHtml(pagesUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(pagesUrl)}</a>
+                <p class="gh-release-info">GitHub Pages API 未返回站点配置；链接根据仓库信息推测，可能尚未部署或使用了自定义域名。</p>
+            </section>`;
+        } else {
+            pagesSection = `<section class="card gh-panel"><div class="gh-panel-heading"><h2>GitHub Pages</h2></div>
+                <div class="gh-pages-state"><span class="gh-dot"></span>未检测到 GitHub Pages 配置</div>
+                <p class="gh-empty">仓库未公开启用 GitHub Pages。其他平台（例如 Cloudflare Pages）的部署地址无法仅通过 GitHub 仓库 API 可靠推断。</p>
+            </section>`;
+        }
+
+        result.innerHTML = `
+            <section class="card gh-panel">
+                <div class="gh-repo-head">
+                    <img class="gh-avatar" src="${escapeHtml(repo.owner.avatar_url)}" alt="" />
+                    <div class="gh-repo-title">
+                        <h2><a class="gh-inline-link" href="${escapeHtml(ownerLink)}" target="_blank" rel="noopener noreferrer">${escapeHtml(repo.owner.login)}</a> / <a href="${escapeHtml(repoLink)}" target="_blank" rel="noopener noreferrer">${escapeHtml(repo.name)}</a></h2>
+                        <p>${escapeHtml(repo.description || "这个仓库没有填写简介。")}</p>
+                    </div>
+                </div>
+                <div class="gh-meta">
+                    <span>★ ${repo.stargazers_count.toLocaleString("zh-CN")}</span>
+                    <span>Fork ${repo.forks_count.toLocaleString("zh-CN")}</span>
+                    <span>${escapeHtml(repo.language || "语言未知")}</span>
+                    <span>默认分支：${escapeHtml(repo.default_branch)}</span>
+                    <span>更新于 ${dateText(repo.updated_at)}</span>
+                    ${repo.license?.spdx_id ? `<span>${escapeHtml(repo.license.spdx_id)}</span>` : ""}
+                </div>
+            </section>
+            ${releaseSection}
+            <section class="card gh-panel">
+                <div class="gh-panel-heading"><h2>源码压缩包</h2><a href="${escapeHtml(repoLink + "/archive/refs/heads/" + encodeURIComponent(repo.default_branch) + ".zip")}" target="_blank" rel="noopener noreferrer">GitHub 源码页 ↗</a></div>
+                <div class="gh-download-grid">
+                    <div class="gh-download-tile"><strong>${latestRelease ? "Release 源码 ZIP" : "默认分支 ZIP"}</strong>${downloadLinks(zipUrl)}</div>
+                    <div class="gh-download-tile"><strong>${latestRelease ? "Release 源码 TAR.GZ" : "默认分支 TAR.GZ"}</strong>${downloadLinks(tarUrl)}</div>
+                </div>
+            </section>
+            ${pagesSection}
+        `;
+        result.hidden = false;
+    }
+
+    async function handleSubmit(value: string) {
+        if (!status || !result || !button) return;
+        status.textContent = "正在查询 GitHub 仓库、Release 和 Pages 部署信息…";
+        status.dataset.kind = "";
+        result.hidden = true;
+        button.disabled = true;
+        button.textContent = "解析中…";
+        try {
+            await parseProject(value);
+            status.textContent = "解析完成。下载镜像与原始链接均已列出。";
+            status.dataset.kind = "success";
+            const url = new URL(window.location.href);
+            url.searchParams.set("repo", value.trim());
+            history.replaceState(null, "", url);
+        } catch (error) {
+            status.textContent = error instanceof Error ? error.message : "解析失败，请检查仓库地址后重试。";
+            status.dataset.kind = "error";
+        } finally {
+            button.disabled = false;
+            button.textContent = "解析项目";
+        }
+    }
+
+    form?.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (input?.value.trim()) void handleSubmit(input.value);
+    });
+
+    document.querySelectorAll<HTMLButtonElement>("[data-example]").forEach((example) => {
+        example.addEventListener("click", () => {
+            if (!input) return;
+            input.value = example.dataset.example || "";
+            void handleSubmit(input.value);
+        });
+    });
+
+    const initialRepo = new URLSearchParams(window.location.search).get("repo");
+    if (initialRepo && input) {
+        input.value = initialRepo;
+        void handleSubmit(initialRepo);
+    }
+</script>
