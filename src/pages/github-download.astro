@@ -152,7 +152,9 @@ import Html from "../layouts/Html.astro";
     })[char] ?? char);
 
     function parseRepository(raw: string) {
-        const value = raw.trim().replace(/^git@github\.com:/i, "https://github.com/");
+        let value = raw.trim().replace(/^git\+/, "").replace(/^git@github\.com:/i, "https://github.com/");
+        value = value.replace(/^git:\/\/github\.com\//i, "https://github.com/");
+        value = value.replace(/^git clone\s+/i, "").replace(/^["']|["']$/g, "");
         if (!value) throw new Error("请输入 GitHub 仓库地址。");
         let owner = "";
         let repo = "";
@@ -160,8 +162,11 @@ import Html from "../layouts/Html.astro";
             [owner, repo] = value.split("/");
         } else {
             let url: URL;
-            try { url = new URL(/^https?:\/\//i.test(value) ? value : `https://${value}`); }
+            try { url = new URL(/^(https?|ssh):\/\//i.test(value) ? value : "https://" + value); }
             catch { throw new Error("无法识别这个地址。请使用 owner/repo 或 GitHub 仓库链接。"); }
+            if (url.hostname.toLowerCase() === "api.github.com") {
+                url = new URL("https://github.com" + url.pathname.replace(/^\/repos\//, "/"));
+            }
             if (!/(^|\.)github\.com$/i.test(url.hostname)) {
                 throw new Error("目前只支持 github.com 上的公开仓库。");
             }
